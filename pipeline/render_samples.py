@@ -18,7 +18,7 @@ for st in styles:
     shutil.copy(ROOT / REG[st]["example_storyboard"], d / "storyboard.json")
     t = time.time()
     with open(d / "run.log", "w", encoding="utf-8") as log:
-        r = subprocess.run([str(plat.venv_python()), "pipeline/make_video.py", "--storyboard", str(d / "storyboard.json"), "--style", st, "--lang", "en",
+        r = subprocess.run([str(plat.venv_python()), "pipeline/make_video.py", "--storyboard", str(d / "storyboard.json"), "--style", st, "--lang", "en", "--no-brand",
                             "--mode", "fast", "--skip-qc", "--allow-lint-fail", "--name", st], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
     if r.returncode:
         print(f"FAIL {st}  (see {d / 'run.log'})"); continue

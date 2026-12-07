@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, Easing, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import type { Scene, StyleDef, VideoProps } from './lib/types';
 import { useFonts, F } from './lib/fonts';
 import { KaraokeCaptions } from './lib/Karaoke';
@@ -27,6 +27,18 @@ const DocFallback: React.FC<{ scene: Scene }> = ({ scene }) => (
     <div style={{ position: 'absolute', top: 620 }}><Icon name={scene.icon} size={440} color="#ffcf5a" stroke={1.3} /></div>
   </AbsoluteFill>
 );
+
+// Company logo (config/brand.json), on top of everything for the whole video. A small white plate keeps the navy logo
+// readable on every style, dark or light; it fades in over the first half second.
+const BrandMark: React.FC<{ b: any }> = ({ b }) => {
+  const f = useCurrentFrame();
+  const h = b.height ?? 34, w = h * (b.aspect ?? 4.5), padX = 14, padY = 8;
+  const a = interpolate(f, [4, 18], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) * (b.opacity ?? 1);
+  return <div style={{ position: 'absolute', right: b.right ?? 30, bottom: b.bottom ?? 16, opacity: a, zIndex: 50, padding: b.plate === false ? 0 : `${padY}px ${padX}px`,
+    borderRadius: 12, background: b.plate === false ? 'transparent' : 'rgba(255,255,255,0.94)', boxShadow: b.plate === false ? undefined : '0 4px 14px rgba(0,0,0,0.18)' }}>
+    <Img src={staticFile(b.logo)} style={{ display: 'block', width: w, height: h }} />
+  </div>;
+};
 
 export const Main: React.FC<VideoProps> = (props) => {
   useFonts();
@@ -74,6 +86,7 @@ export const Main: React.FC<VideoProps> = (props) => {
           const c = o && o.captions ? o.captions : undefined;
           return c ? { key: c.key, font: c.font, upper: c.upper, variant: c.variant, y: c.y, bg: c.bg } : undefined;
         }} />}
+      {(props as any).brand ? <BrandMark b={(props as any).brand} /> : null}
     </AbsoluteFill>
   );
 };

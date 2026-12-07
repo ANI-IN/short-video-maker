@@ -2,7 +2,7 @@
  "_about": "Voice registry. Only ElevenLabs voice IDs are stored here; no audio or voice models are shipped, and no voice settings: every voice is used exactly as ElevenLabs provides it (its own default speed, stability and style). \"final\" is the recommended default narrator; every other entry is optional. See docs/voices.md; manage with: python3 video.py voices",
  "provider": "elevenlabs",
  "model": "eleven_multilingual_v2",
- "final": "liam",
+ "final": "david",
  "languages": {
   "en": null,
   "hi": null,
@@ -281,6 +281,34 @@
    "recommended_for": "Casual explainers, dialogue",
    "description": "Conversational and laid back.",
    "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/bIHbv24MWmeRgasZH58o/8caf8f3d-ad29-4980-af41-53f20c72d7a4.mp3"
+  },
+  "rag-narrator": {
+   "name": "RAG narrator",
+   "voice_id": "odA8FD1qaXhU4I3RXnQF",
+   "tagline": "",
+   "gender": "male",
+   "age": "middle_aged",
+   "accent": "american",
+   "tone": "confident",
+   "use_case": "informative_educational",
+   "recommended_for": "",
+   "description": "Deep, calm American male, 30s - Executive business briefing voice for trade owners. Perfect for whiteboard financial breakdowns, business education, contractor coaching, HVAC/plumbing/electrical business systems. Authoritative CFO tone, clear with numbers ($20,240, $95,436), profit margins, and high-stakes insights. No echo, studio quality. Use for: business explainer, faceless channels, financial analysis, trade school training.",
+   "preview_url": "https://storage.googleapis.com/eleven-public-prod/database/workspace/6d95c5d67c1e4474a3069392222b727d/voices/odA8FD1qaXhU4I3RXnQF/PygGX220qE6Y0MHepgex.mp3",
+   "custom": true
+  },
+  "david": {
+   "name": "david",
+   "voice_id": "TN1kP6pZcw9FN1fZzGwC",
+   "tagline": "",
+   "gender": "male",
+   "age": "middle_aged",
+   "accent": "american",
+   "tone": "casual",
+   "use_case": "informative_educational",
+   "recommended_for": "",
+   "description": "A warm, grounded American male voice in his 50s with a calm, trustworthy delivery. Clear and unhurried, well suited to documentary narration, corporate and training videos, explainers, audiobooks and thoughtful long-form storytelling. Recorded by a narrator with decades of experience in film and video production.",
+   "preview_url": "https://storage.googleapis.com/eleven-public-prod/database/workspace/2b58981ef1814995abdbd5471bafa0a4/voices/TN1kP6pZcw9FN1fZzGwC/5d8a04ca-109a-4c98-8bfa-34f08dfa87bf.mp3",
+   "custom": true
   }
  }
 }

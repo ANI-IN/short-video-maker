@@ -1,0 +1,12 @@
+{
+ "_doc": "Company logo for videos (drawn by styles/remotion/src/Main.tsx, above everything, for the whole video). 'default': \"on\" (always add it; the current setting, Dexity on every video), \"ask\" (video.py asks before generating) or \"off\" (never); --brand / --no-brand override it per video. 'logo' is a transparent PNG under styles/remotion/public/. Place: bottom-right corner, below the captions and every style's bottom UI; a style can move it with \"brand_slot\" in styles/styles.json ({right, bottom, height}). The white plate keeps the navy logo readable on dark and light styles.",
+ "default": "on",
+ "name": "dexity",
+ "logo": "brand/dexity.png",
+ "aspect": 6.176,
+ "height": 42,
+ "right": 30,
+ "bottom": 16,
+ "plate": true,
+ "opacity": 1.0
+}

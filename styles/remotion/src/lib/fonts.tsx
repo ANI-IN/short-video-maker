@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { continueRender, delayRender, staticFile } from 'remotion';
 
-const FILES: [string, string, number][] = [
+const FILES: [string, string, number | string][] = [
   ['Noto Sans Devanagari', 'fonts/NotoSansDevanagari-400.ttf', 400],
   ['Noto Sans Devanagari', 'fonts/NotoSansDevanagari-700.ttf', 700],
   ['Kalam', 'fonts/Kalam-400-latin.woff2', 400],
@@ -11,6 +11,9 @@ const FILES: [string, string, number][] = [
   ['JetBrains Mono', 'fonts/JetBrainsMono-400-latin.woff2', 400],
   ['Instrument Serif', 'fonts/InstrumentSerif-400-normal-latin.woff2', 400],
   ['Inter', 'fonts/Inter-400-latin.woff2', 400],
+  // variable fonts (100-900): real bold/medium weights for UI chrome and code instead of synthesised bold
+  ['Inter Var', 'fonts/Inter-var.ttf', '100 900'],
+  ['JetBrains Mono Var', 'fonts/JetBrainsMono-var.ttf', '100 800'],
 ];
 let loading: Promise<void> | null = null;
 export const useFonts = () => {
@@ -30,6 +33,8 @@ export const F = {
   sans: `'Space Grotesk', 'Avenir Next', ${DEV}, sans-serif`,
   inter: `Inter, 'Helvetica Neue', ${DEV}, sans-serif`,
   mono: `'JetBrains Mono', Menlo, ${DEV}, monospace`,
+  ui: `'Inter Var', Inter, 'Helvetica Neue', ${DEV}, sans-serif`,
+  code: `'JetBrains Mono Var', 'JetBrains Mono', Menlo, monospace`,
   hand: `Kalam, 'Patrick Hand', ${DEV}, cursive`,
   comic: `'Comic Sans MS', 'Chalkboard SE', ${DEV}, cursive`,
   serif: `'Instrument Serif', Didot, Georgia, ${DEV}, serif`,

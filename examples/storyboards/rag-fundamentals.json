@@ -1,0 +1,1231 @@
+{
+ "title": "RAG Fundamentals",
+ "topic": "Retrieval-Augmented Generation fundamentals for software engineers",
+ "slug": "rag-fundamentals",
+ "source": "own-script",
+ "region": "us",
+ "music_mood": "modern",
+ "scenes": [
+  {
+   "id": "s01",
+   "role": "hook",
+   "narration": {
+    "en": "Ask a language model about your company's refund policy, and it answers instantly, and confidently. It is also wrong, because it has never seen your documents. Retrieval-Augmented Generation fixes exactly that. Let's build one, step by step, in Python."
+   },
+   "headline": {
+    "en": "Confident. And *wrong.*"
+   },
+   "dev": {
+    "kind": "chat",
+    "step": -1,
+    "chapter": "RAG FUNDAMENTALS",
+    "app": "LLM chat (no retrieval) — localhost:8501",
+    "question": "What's the refund window for opened electronics?",
+    "answer": "Opened electronics can be returned within 90 days for a full refund, no questions asked.",
+    "answer_cue": "confidently",
+    "bad": true,
+    "bad_note": "No sources. The model guessed.",
+    "doc": {
+     "doc": {
+      "file": "refund-policy.pdf",
+      "org": "Kestrel Electronics",
+      "title": "Returns & Refund Policy",
+      "pages": 3,
+      "meta": "Policy CP-07 · Version 4.2 · Effective 1 March 2026",
+      "footer": "Kestrel Electronics · CP-07 v4.2",
+      "blocks": [
+       {
+        "h": "1. Scope"
+       },
+       {
+        "id": "scope",
+        "p": "This policy covers products bought from kestrel.example and from our stores. Gift cards and software downloads are not covered."
+       },
+       {
+        "h": "2. Return window"
+       },
+       {
+        "id": "unopened",
+        "p": "Unopened items may be returned within 30 days of delivery for a full refund."
+       },
+       {
+        "id": "opened",
+        "p": "Opened electronics may be returned within 14 days of delivery, with all accessories and the original packaging."
+       },
+       {
+        "h": "3. Restocking fee"
+       },
+       {
+        "id": "fee",
+        "p": "A 15% restocking fee applies to opened items, unless the item arrived damaged or defective."
+       },
+       {
+        "h": "4. Refund method"
+       },
+       {
+        "id": "method",
+        "p": "Refunds go back to the original payment method within 5 to 7 business days after we receive the item. Store credit is available on request."
+       },
+       {
+        "h": "5. Damaged items"
+       },
+       {
+        "id": "damaged",
+        "p": "Report a damaged item within 48 hours, with a photo of the item and its packaging. We pay for the return shipping."
+       }
+      ]
+     },
+     "at": 0,
+     "focus": "opened",
+     "highlight": {
+      "opened": "rgba(239,107,115,0.28)"
+     },
+     "highlight_cue": "wrong",
+     "marks": {
+      "opened": {
+       "text": "Policy: 14 days, not 90",
+       "color": "#d24b4b",
+       "cue": "wrong"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "s02",
+   "role": "problem",
+   "narration": {
+    "en": "RAG has two halves. First, retrieval: find the few passages in your own data that actually answer the question. Second, generation: hand those passages to the model, together with the question, and ask it to answer only from them. The model stops guessing, and starts reading."
+   },
+   "headline": {
+    "en": "Retrieve, then *generate*"
+   },
+   "dev": {
+    "kind": "diagram",
+    "step": -1,
+    "chapter": "THE IDEA",
+    "title": "rag-architecture.excalidraw",
+    "nodes": [
+     {
+      "label": "Question",
+      "sub": "What's the refund window for opened electronics?",
+      "icon": "message-circle-question",
+      "cue": "halves",
+      "color": "#e5c07b"
+     },
+     {
+      "label": "Search your documents",
+      "sub": "find the closest passages",
+      "icon": "search",
+      "cue": "retrieval",
+      "docs": 3
+     },
+     {
+      "label": "Top passages",
+      "sub": "refund-policy.pdf · returns-faq.md",
+      "icon": "files",
+      "cue": "passages",
+      "mono": true,
+      "docs": 2
+     },
+     {
+      "label": "Prompt",
+      "sub": "passages + question + one rule",
+      "icon": "file-text",
+      "cue": "generation",
+      "color": "#c792ea"
+     },
+     {
+      "label": "Language model",
+      "sub": "answers only from the context",
+      "icon": "cpu",
+      "cue": "model",
+      "color": "#c792ea"
+     },
+     {
+      "label": "Grounded answer",
+      "sub": "with citations [1] [2]",
+      "icon": "shield-check",
+      "cue": "reading",
+      "color": "#4ec98a"
+     }
+    ],
+    "groups": [
+     {
+      "label": "RETRIEVAL",
+      "from": 0,
+      "to": 2,
+      "color": "#5aa9ff"
+     },
+     {
+      "label": "GENERATION",
+      "from": 3,
+      "to": 5,
+      "color": "#c792ea"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s03",
+   "role": "problem",
+   "narration": {
+    "en": "Why not just fine-tune the model on your documents? Fine-tuning changes how a model writes, but it's a poor way to store facts, and you'd have to train it again every time a policy changes. With RAG, you update a document, and the very next answer already uses it."
+   },
+   "headline": {
+    "en": "Why not *fine-tune?*"
+   },
+   "dev": {
+    "kind": "notes",
+    "step": -1,
+    "chapter": "THE IDEA",
+    "title": "design-notes.md",
+    "items": [
+     {
+      "title": "Fine-tuning",
+      "body": "changes style and tone · a poor store of facts",
+      "cue": "Fine",
+      "color": "#ef6b73"
+     },
+     {
+      "title": "Retrain on every change",
+      "body": "new policy → new training run",
+      "cue": "train",
+      "color": "#ef6b73"
+     },
+     {
+      "title": "RAG",
+      "body": "the model looks the facts up at question time",
+      "cue": "RAG",
+      "color": "#4ec98a"
+     },
+     {
+      "title": "Update a document, done",
+      "body": "the next answer already uses it",
+      "cue": "update",
+      "color": "#4ec98a",
+      "docs": 1,
+      "doc_tag": "v4.3"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s04",
+   "role": "payoff",
+   "narration": {
+    "en": "Here's the project. A folder of policy PDFs and markdown files, a fresh virtual environment, and four libraries: pypdf to read files, sentence-transformers for embeddings, Chroma as the vector database, and Ollama, to run a language model locally."
+   },
+   "headline": {
+    "en": "The *project*"
+   },
+   "dev": {
+    "kind": "terminal",
+    "step": -1,
+    "chapter": "SETUP",
+    "cwd": "~/code/rag-demo",
+    "cmds": [
+     {
+      "cue": "folder",
+      "lines": [
+       "$ ls docs/",
+       "refund-policy.pdf     returns-faq.md      shipping-faq.md",
+       "warranty-terms.pdf    payments.md         store-credit.md",
+       "!dim … and 32 more files (38 total)"
+      ]
+     },
+     {
+      "cue": "fresh",
+      "lines": [
+       "$ python3.12 -m venv .venv && source .venv/bin/activate"
+      ]
+     },
+     {
+      "cue": "four",
+      "lines": [
+       "$ pip install pypdf sentence-transformers chromadb ollama",
+       "Collecting pypdf",
+       "Collecting sentence-transformers",
+       "Collecting chromadb",
+       "Collecting ollama",
+       "!dim Collecting torch>=1.11.0 (from sentence-transformers)",
+       "!bar Downloading",
+       "!bar Installing",
+       "!ok Successfully installed chromadb ollama pypdf sentence-transformers"
+      ]
+     },
+     {
+      "cue": "Ollama",
+      "lines": [
+       "$ ollama pull llama3.1",
+       "pulling manifest",
+       "!bar pulling model",
+       "verifying sha256 digest",
+       "writing manifest",
+       "!ok success"
+      ]
+     }
+    ],
+    "finder": {
+     "files": [
+      "refund-policy.pdf",
+      "returns-faq.md",
+      "shipping-faq.md",
+      "warranty-terms.pdf",
+      "payments.md",
+      "store-credit.md"
+     ],
+     "titles": {
+      "refund-policy.pdf": "Returns & Refund Policy",
+      "returns-faq.md": "Returns FAQ",
+      "shipping-faq.md": "Shipping FAQ",
+      "warranty-terms.pdf": "Limited Warranty Terms",
+      "payments.md": "Payments",
+      "store-credit.md": "Store Credit"
+     },
+     "total": 38,
+     "h": 430,
+     "select": [
+      {
+       "cue": "folder",
+       "n": 1
+      },
+      {
+       "cue": "PDFs",
+       "n": 4
+      },
+      {
+       "cue": "markdown",
+       "n": 6
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "s05",
+   "role": "payoff",
+   "narration": {
+    "en": "Step one is ingestion. We walk the docs folder, pull the text out of every PDF and markdown file, and keep the file name with it. That source matters later, when we want the answer to cite exactly where it came from."
+   },
+   "headline": {
+    "en": "1 · *Ingest* the documents"
+   },
+   "dev": {
+    "kind": "ide",
+    "step": 0,
+    "chapter": "STEP 1 · INGEST",
+    "file": "ingest.py",
+    "tabs": [
+     "ingest.py"
+    ],
+    "code": "from pathlib import Path\nfrom pypdf import PdfReader\n\nDOCS = Path(\"docs\")\n\n\ndef load_documents():\n    docs = []\n    for path in sorted(DOCS.rglob(\"*\")):\n        if path.suffix == \".pdf\":\n            pages = PdfReader(path).pages\n            text = \"\\n\".join(pg.extract_text() or \"\"\n                             for pg in pages)\n        elif path.suffix in {\".md\", \".txt\"}:\n            text = path.read_text(encoding=\"utf-8\")\n        else:\n            continue\n        docs.append({\"text\": text, \"source\": path.name})\n    return docs\n\n\nif __name__ == \"__main__\":\n    docs = load_documents()\n    print(f\"Loaded {len(docs)} documents\")",
+    "type_from": 0,
+    "type_until": 0.62,
+    "symbol": "load_documents",
+    "focus": [
+     18
+    ],
+    "focus_cue": "cite",
+    "run_cue": "matters",
+    "run": [
+     "$ python ingest.py",
+     "!pause 0.6",
+     "Loaded 38 documents"
+    ],
+    "pip": {
+     "view": "pdf",
+     "doc": {
+      "file": "refund-policy.pdf",
+      "org": "Kestrel Electronics",
+      "title": "Returns & Refund Policy",
+      "pages": 3,
+      "meta": "Policy CP-07 · Version 4.2 · Effective 1 March 2026",
+      "footer": "Kestrel Electronics · CP-07 v4.2",
+      "blocks": [
+       {
+        "h": "1. Scope"
+       },
+       {
+        "id": "scope",
+        "p": "This policy covers products bought from kestrel.example and from our stores. Gift cards and software downloads are not covered."
+       },
+       {
+        "h": "2. Return window"
+       },
+       {
+        "id": "unopened",
+        "p": "Unopened items may be returned within 30 days of delivery for a full refund."
+       },
+       {
+        "id": "opened",
+        "p": "Opened electronics may be returned within 14 days of delivery, with all accessories and the original packaging."
+       },
+       {
+        "h": "3. Restocking fee"
+       },
+       {
+        "id": "fee",
+        "p": "A 15% restocking fee applies to opened items, unless the item arrived damaged or defective."
+       },
+       {
+        "h": "4. Refund method"
+       },
+       {
+        "id": "method",
+        "p": "Refunds go back to the original payment method within 5 to 7 business days after we receive the item. Store credit is available on request."
+       },
+       {
+        "h": "5. Damaged items"
+       },
+       {
+        "id": "damaged",
+        "p": "Report a damaged item within 48 hours, with a photo of the item and its packaging. We pay for the return shipping."
+       }
+      ]
+     },
+     "place": "low",
+     "cue": "walk",
+     "focus": "unopened",
+     "scan": true,
+     "scan_cue": "pull",
+     "scan_end_cue": "matters",
+     "zoom": 0.82,
+     "marks": {
+      "scope": {
+       "text": "source: refund-policy.pdf",
+       "color": "#2f6fd6",
+       "cue": "name"
+      }
+     }
+    },
+    "history": [
+     "$ ollama pull llama3.1",
+     "!ok success"
+    ]
+   }
+  },
+  {
+   "id": "s06",
+   "role": "payoff",
+   "narration": {
+    "en": "A whole document is too big to retrieve, so we split it into chunks of about five hundred characters, with a small overlap, so a sentence cut at a boundary still appears whole in one of them. Chunk size is the first setting you'll tune."
+   },
+   "headline": {
+    "en": "2 · *Chunk* the text"
+   },
+   "dev": {
+    "kind": "ide",
+    "step": 1,
+    "chapter": "STEP 2 · CHUNK",
+    "file": "chunk.py",
+    "tabs": [
+     "ingest.py",
+     "chunk.py"
+    ],
+    "code": "from ingest import load_documents\n\n\ndef chunk(text, size=500, overlap=80):\n    pieces, start = [], 0\n    while start < len(text):\n        end = min(start + size, len(text))\n        pieces.append(text[start:end])\n        if end == len(text):\n            break\n        start = end - overlap\n    return pieces\n\n\nchunks = []\nfor doc in load_documents():\n    for i, piece in enumerate(chunk(doc[\"text\"])):\n        chunks.append({\"id\": f\"{doc['source']}-{i}\",\n                       \"text\": piece,\n                       \"source\": doc[\"source\"]})\nprint(len(chunks), \"chunks\")",
+    "type_from": 0,
+    "type_until": 0.66,
+    "symbol": "chunk",
+    "focus": [
+     4
+    ],
+    "focus_cue": "setting",
+    "run_cue": "tune",
+    "run": [
+     "$ python chunk.py",
+     "!pause 0.8",
+     "1204 chunks"
+    ],
+    "pip": {
+     "view": "pdf",
+     "doc": {
+      "file": "refund-policy.pdf",
+      "org": "Kestrel Electronics",
+      "title": "Returns & Refund Policy",
+      "pages": 3,
+      "meta": "Policy CP-07 · Version 4.2 · Effective 1 March 2026",
+      "footer": "Kestrel Electronics · CP-07 v4.2",
+      "blocks": [
+       {
+        "h": "1. Scope"
+       },
+       {
+        "id": "scope",
+        "p": "This policy covers products bought from kestrel.example and from our stores. Gift cards and software downloads are not covered."
+       },
+       {
+        "h": "2. Return window"
+       },
+       {
+        "id": "unopened",
+        "p": "Unopened items may be returned within 30 days of delivery for a full refund."
+       },
+       {
+        "id": "opened",
+        "p": "Opened electronics may be returned within 14 days of delivery, with all accessories and the original packaging."
+       },
+       {
+        "h": "3. Restocking fee"
+       },
+       {
+        "id": "fee",
+        "p": "A 15% restocking fee applies to opened items, unless the item arrived damaged or defective."
+       },
+       {
+        "h": "4. Refund method"
+       },
+       {
+        "id": "method",
+        "p": "Refunds go back to the original payment method within 5 to 7 business days after we receive the item. Store credit is available on request."
+       },
+       {
+        "h": "5. Damaged items"
+       },
+       {
+        "id": "damaged",
+        "p": "Report a damaged item within 48 hours, with a photo of the item and its packaging. We pay for the return shipping."
+       }
+      ]
+     },
+     "place": "low",
+     "cue": "whole",
+     "focus": "opened",
+     "zoom": 0.82,
+     "chunks": [
+      {
+       "from": "scope",
+       "to": "unopened",
+       "color": "#4ec98a",
+       "cue": "split"
+      },
+      {
+       "from": "unopened",
+       "to": "fee",
+       "color": "#5aa9ff",
+       "cue": "chunks"
+      },
+      {
+       "from": "fee",
+       "to": "method",
+       "color": "#c792ea",
+       "cue": "overlap"
+      },
+      {
+       "from": "method",
+       "to": "damaged",
+       "color": "#f29e74",
+       "cue": "sentence"
+      }
+     ],
+     "marks": {
+      "fee": {
+       "text": "overlap: in both chunks",
+       "color": "#2f6fd6",
+       "cue": "overlap"
+      }
+     }
+    },
+    "history": [
+     "$ python ingest.py",
+     "Loaded 38 documents"
+    ]
+   }
+  },
+  {
+   "id": "s07",
+   "role": "payoff",
+   "narration": {
+    "en": "Next come embeddings. An embedding model turns each chunk into a list of numbers, a vector, and texts with a similar meaning land close together. Refunds within thirty days, and money-back guarantee, end up as neighbors, even though they share almost no words."
+   },
+   "headline": {
+    "en": "3 · What an *embedding* is"
+   },
+   "dev": {
+    "kind": "vectors",
+    "step": 2,
+    "chapter": "STEP 3 · EMBED",
+    "groups": [
+     {
+      "name": "Refunds & returns",
+      "color": "#4ec98a",
+      "x": 0.27,
+      "y": 0.3,
+      "items": [
+       "Refunds within 30 days",
+       "Money-back guarantee",
+       "Return a damaged item",
+       "Store credit instead of cash"
+      ]
+     },
+     {
+      "name": "Shipping",
+      "color": "#5aa9ff",
+      "x": 0.74,
+      "y": 0.26,
+      "items": [
+       "Free shipping over $50",
+       "Delivery takes 3-5 days",
+       "Track your parcel",
+       "International rates"
+      ]
+     },
+     {
+      "name": "Warranty",
+      "color": "#c792ea",
+      "x": 0.52,
+      "y": 0.78,
+      "items": [
+       "2-year limited warranty",
+       "Battery not covered",
+       "How to claim a repair"
+      ]
+     }
+    ],
+    "points_cue": "embedding",
+    "pair": [
+     0,
+     1
+    ],
+    "pair_cue": "neighbors"
+   }
+  },
+  {
+   "id": "s08",
+   "role": "payoff",
+   "narration": {
+    "en": "In code, that's one call. We load a small, fast embedding model, encode every chunk in batches, and get back a matrix: one row per chunk, and three hundred and eighty-four numbers in each row."
+   },
+   "headline": {
+    "en": "3 · *Embed* every chunk"
+   },
+   "dev": {
+    "kind": "ide",
+    "step": 2,
+    "chapter": "STEP 3 · EMBED",
+    "file": "embed.py",
+    "tabs": [
+     "chunk.py",
+     "embed.py"
+    ],
+    "code": "from sentence_transformers import SentenceTransformer\nfrom chunk import chunks\n\nmodel = SentenceTransformer(\"all-MiniLM-L6-v2\")\ntexts = [c[\"text\"] for c in chunks]\nvectors = model.encode(texts, batch_size=64,\n                       normalize_embeddings=True,\n                       show_progress_bar=True)\nprint(vectors.shape)",
+    "type_from": 0,
+    "type_until": 0.5,
+    "run_cue": "matrix",
+    "run": [
+     "$ python embed.py",
+     "1204 chunks",
+     "!bar Batches",
+     "(1204, 384)"
+    ],
+    "pip": {
+     "view": "notebook",
+     "title": "inspect.ipynb",
+     "place": "high",
+     "cue": "matrix",
+     "h": 400,
+     "cells": [
+      {
+       "in": "chunks[214][\"text\"]",
+       "out": "'Opened electronics may be returned within\n 14 days of delivery, with all accessories…'",
+       "cue": "matrix"
+      },
+      {
+       "in": "vectors[214][:6]",
+       "out": "array([ 0.0213, -0.1131,  0.0874,\n        0.0412, -0.0067,  0.1520], dtype=float32)",
+       "cue": "row"
+      }
+     ]
+    },
+    "history": [
+     "$ python chunk.py",
+     "1204 chunks"
+    ]
+   }
+  },
+  {
+   "id": "s09",
+   "role": "payoff",
+   "narration": {
+    "en": "Now we store them. Chroma keeps each vector together with its text and its source, and builds an index, so a search doesn't have to compare the question against every vector, one by one. Run it, and twelve hundred chunks are indexed in a few seconds."
+   },
+   "headline": {
+    "en": "4 · *Store* the vectors"
+   },
+   "dev": {
+    "kind": "ide",
+    "step": 3,
+    "chapter": "STEP 4 · STORE",
+    "file": "store.py",
+    "tabs": [
+     "embed.py",
+     "store.py"
+    ],
+    "code": "import chromadb\nfrom embed import chunks, texts, vectors\n\nclient = chromadb.PersistentClient(path=\"index\")\ncol = client.get_or_create_collection(\n    \"policies\", metadata={\"hnsw:space\": \"cosine\"})\ncol.add(ids=[c[\"id\"] for c in chunks],\n        documents=texts,\n        embeddings=vectors.tolist(),\n        metadatas=[{\"source\": c[\"source\"]}\n                   for c in chunks])\nprint(col.count(), \"chunks indexed\")",
+    "type_from": 0,
+    "type_until": 0.62,
+    "focus": [
+     5,
+     6
+    ],
+    "focus_cue": "index",
+    "run_cue": "Run",
+    "run": [
+     "$ python store.py",
+     "!bar Indexing",
+     "1204 chunks indexed",
+     "!dim index/  (4.1 MB on disk)"
+    ],
+    "pip": {
+     "view": "table",
+     "title": "chroma — collection \"policies\" — peek()",
+     "place": "low",
+     "cue": "keeps",
+     "cols": [
+      "source",
+      "document",
+      "embedding"
+     ],
+     "widths": [
+      205,
+      255,
+      180
+     ],
+     "rows": [
+      [
+       "refund-policy.pdf",
+       "Opened electronics may…",
+       "[0.02, -0.11, …]"
+      ],
+      [
+       "refund-policy.pdf",
+       "A 15% restocking fee…",
+       "[0.04, 0.09, …]"
+      ],
+      [
+       "returns-faq.md",
+       "How do I start a return?",
+       "[-0.03, 0.12, …]"
+      ],
+      [
+       "shipping-faq.md",
+       "Free shipping over $50…",
+       "[0.11, -0.02, …]"
+      ]
+     ]
+    },
+    "history": [
+     "$ python embed.py",
+     "1204 chunks",
+     "(1204, 384)"
+    ]
+   }
+  },
+  {
+   "id": "s10",
+   "role": "payoff",
+   "narration": {
+    "en": "At question time, we embed the question with the same model, and look for the nearest chunks, usually by cosine similarity: how closely two vectors point in the same direction. The closest few become the context we hand to the model."
+   },
+   "headline": {
+    "en": "5 · *Retrieve* by similarity"
+   },
+   "dev": {
+    "kind": "vectors",
+    "step": 4,
+    "chapter": "STEP 5 · RETRIEVE",
+    "groups": [
+     {
+      "name": "Refunds & returns",
+      "color": "#4ec98a",
+      "x": 0.27,
+      "y": 0.3,
+      "items": [
+       "Refunds within 30 days",
+       "Money-back guarantee",
+       "Return a damaged item",
+       "Store credit instead of cash"
+      ]
+     },
+     {
+      "name": "Shipping",
+      "color": "#5aa9ff",
+      "x": 0.74,
+      "y": 0.26,
+      "items": [
+       "Free shipping over $50",
+       "Delivery takes 3-5 days",
+       "Track your parcel",
+       "International rates"
+      ]
+     },
+     {
+      "name": "Warranty",
+      "color": "#c792ea",
+      "x": 0.52,
+      "y": 0.78,
+      "items": [
+       "2-year limited warranty",
+       "Battery not covered",
+       "How to claim a repair"
+      ]
+     }
+    ],
+    "points_cue": "At",
+    "query": {
+     "text": "refund window, opened electronics?",
+     "x": 0.31,
+     "y": 0.42,
+     "cue": "embed",
+     "near_cue": "nearest",
+     "k": 3,
+     "results": [
+      [
+       "0.84",
+       "refund-policy.pdf · Opened electronics may be returned within 14 days"
+      ],
+      [
+       "0.77",
+       "refund-policy.pdf · Refunds go back to the original payment method"
+      ],
+      [
+       "0.63",
+       "returns-faq.md · A 15% restocking fee applies to opened items"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "s11",
+   "role": "payoff",
+   "narration": {
+    "en": "Here's retrieval in code. We embed the question, ask the collection for the four closest chunks, and print each one with its score and its source. The best match comes straight from the refund policy, exactly the document we needed."
+   },
+   "headline": {
+    "en": "5 · *Retrieve* in code"
+   },
+   "dev": {
+    "kind": "ide",
+    "step": 4,
+    "chapter": "STEP 5 · RETRIEVE",
+    "file": "retrieve.py",
+    "tabs": [
+     "store.py",
+     "retrieve.py"
+    ],
+    "code": "from store import col, model\n\n\ndef retrieve(question, k=4):\n    q = model.encode([question],\n                     normalize_embeddings=True)\n    res = col.query(query_embeddings=q.tolist(),\n                    n_results=k)\n    hits = zip(res[\"documents\"][0],\n               res[\"metadatas\"][0],\n               res[\"distances\"][0])\n    return [{\"text\": d, \"source\": m[\"source\"],\n             \"score\": 1 - dist}\n            for d, m, dist in hits]\n\n\nfor h in retrieve(\"Refund window for opened electronics?\"):\n    print(f\"{h['score']:.2f}  {h['source']}\")",
+    "type_from": 0,
+    "type_until": 0.56,
+    "symbol": "retrieve",
+    "run_cue": "best",
+    "run": [
+     "$ python retrieve.py",
+     "!pause 0.5",
+     "!hi 0.84  refund-policy.pdf",
+     "0.77  refund-policy.pdf",
+     "0.63  returns-faq.md",
+     "0.41  shipping-faq.md"
+    ],
+    "pip": {
+     "view": "pdf",
+     "doc": {
+      "file": "refund-policy.pdf",
+      "org": "Kestrel Electronics",
+      "title": "Returns & Refund Policy",
+      "pages": 3,
+      "meta": "Policy CP-07 · Version 4.2 · Effective 1 March 2026",
+      "footer": "Kestrel Electronics · CP-07 v4.2",
+      "blocks": [
+       {
+        "h": "1. Scope"
+       },
+       {
+        "id": "scope",
+        "p": "This policy covers products bought from kestrel.example and from our stores. Gift cards and software downloads are not covered."
+       },
+       {
+        "h": "2. Return window"
+       },
+       {
+        "id": "unopened",
+        "p": "Unopened items may be returned within 30 days of delivery for a full refund."
+       },
+       {
+        "id": "opened",
+        "p": "Opened electronics may be returned within 14 days of delivery, with all accessories and the original packaging."
+       },
+       {
+        "h": "3. Restocking fee"
+       },
+       {
+        "id": "fee",
+        "p": "A 15% restocking fee applies to opened items, unless the item arrived damaged or defective."
+       },
+       {
+        "h": "4. Refund method"
+       },
+       {
+        "id": "method",
+        "p": "Refunds go back to the original payment method within 5 to 7 business days after we receive the item. Store credit is available on request."
+       },
+       {
+        "h": "5. Damaged items"
+       },
+       {
+        "id": "damaged",
+        "p": "Report a damaged item within 48 hours, with a photo of the item and its packaging. We pay for the return shipping."
+       }
+      ]
+     },
+     "place": "high",
+     "cue": "straight",
+     "focus": "opened",
+     "zoom": 0.82,
+     "highlight": {
+      "opened": "rgba(242,193,78,0.42)"
+     },
+     "highlight_cue": "refund",
+     "marks": {
+      "opened": {
+       "text": "score 0.84",
+       "color": "#b8860b",
+       "cue": "exactly"
+      }
+     }
+    },
+    "history": [
+     "$ python store.py",
+     "1204 chunks indexed",
+     "!dim index/  (4.1 MB on disk)"
+    ]
+   }
+  },
+  {
+   "id": "s12",
+   "role": "payoff",
+   "narration": {
+    "en": "Then generation. The prompt puts the retrieved chunks first, the question last, and one clear rule: answer only from this context, and say you don't know if the answer isn't there. Then we send it to a language model, here Llama, running locally through Ollama."
+   },
+   "headline": {
+    "en": "6 · *Generate* the answer"
+   },
+   "dev": {
+    "kind": "ide",
+    "step": 5,
+    "chapter": "STEP 6 · GENERATE",
+    "file": "generate.py",
+    "tabs": [
+     "retrieve.py",
+     "generate.py"
+    ],
+    "code": "import ollama\nfrom retrieve import retrieve\n\nPROMPT = \"\"\"Answer using ONLY the context below.\nIf the answer is not there, say \"I don't know\".\nCite the passages you used, like [1] or [2].\n\nContext:\n{context}\n\nQuestion: {question}\"\"\"\n\n\ndef answer(question):\n    hits = retrieve(question)\n    context = \"\\n\\n\".join(\n        f\"[{i}] ({h['source']}) {h['text']}\"\n        for i, h in enumerate(hits, 1))\n    prompt = PROMPT.format(context=context,\n                           question=question)\n    reply = ollama.chat(model=\"llama3.1\", messages=[\n        {\"role\": \"user\", \"content\": prompt}])\n    return reply[\"message\"][\"content\"]",
+    "type_from": 2,
+    "symbol": "answer",
+    "focus": [
+     4,
+     5
+    ],
+    "focus_cue": "know",
+    "pip": {
+     "view": "text",
+     "title": "prompt.txt — Quick Look",
+     "place": "low",
+     "cue": "prompt",
+     "h": 368,
+     "lines": [
+      "Answer using ONLY the context below. If the answer",
+      "is not there, say \"I don't know\". Cite like [1].",
+      "",
+      "Context:",
+      "[1] Opened electronics may be returned within 14…",
+      "[2] Refunds go back to the original payment method…",
+      "[3] A 15% restocking fee applies to opened items…",
+      "",
+      "Question: What's the refund window for opened…"
+     ]
+    },
+    "history": [
+     "$ python retrieve.py",
+     "!hi 0.84  refund-policy.pdf",
+     "0.77  refund-policy.pdf",
+     "0.63  returns-faq.md",
+     "0.41  shipping-faq.md"
+    ]
+   }
+  },
+  {
+   "id": "s13",
+   "role": "payoff",
+   "narration": {
+    "en": "Now ask the same refund question again. This time the answer is specific, it matches the policy, and it cites the passages it came from. And if someone asks something the documents don't cover, it says it doesn't know, instead of inventing an answer."
+   },
+   "headline": {
+    "en": "Same question. *Grounded.*"
+   },
+   "dev": {
+    "kind": "chat",
+    "step": 5,
+    "chapter": "THE RESULT",
+    "app": "Support Assistant (RAG) — localhost:8501",
+    "question": "What's the refund window for opened electronics?",
+    "corpus": "1,204 chunks",
+    "sources_cue": "again",
+    "answer_cue": "time",
+    "sources": [
+     {
+      "file": "refund-policy.pdf",
+      "text": "Opened electronics may be returned within 14 days…",
+      "score": "0.84"
+     },
+     {
+      "file": "refund-policy.pdf",
+      "text": "Refunds go back to the original payment method…",
+      "score": "0.77"
+     },
+     {
+      "file": "returns-faq.md",
+      "text": "A 15% restocking fee applies to opened items…",
+      "score": "0.63"
+     }
+    ],
+    "answer": "Opened electronics can be returned within 14 days of delivery [1]. A 15% restocking fee applies [3], and the refund goes back to your original payment method [2].",
+    "note": "Grounded in 3 retrieved passages",
+    "doc": {
+     "doc": {
+      "file": "refund-policy.pdf",
+      "org": "Kestrel Electronics",
+      "title": "Returns & Refund Policy",
+      "pages": 3,
+      "meta": "Policy CP-07 · Version 4.2 · Effective 1 March 2026",
+      "footer": "Kestrel Electronics · CP-07 v4.2",
+      "blocks": [
+       {
+        "h": "1. Scope"
+       },
+       {
+        "id": "scope",
+        "p": "This policy covers products bought from kestrel.example and from our stores. Gift cards and software downloads are not covered."
+       },
+       {
+        "h": "2. Return window"
+       },
+       {
+        "id": "unopened",
+        "p": "Unopened items may be returned within 30 days of delivery for a full refund."
+       },
+       {
+        "id": "opened",
+        "p": "Opened electronics may be returned within 14 days of delivery, with all accessories and the original packaging."
+       },
+       {
+        "h": "3. Restocking fee"
+       },
+       {
+        "id": "fee",
+        "p": "A 15% restocking fee applies to opened items, unless the item arrived damaged or defective."
+       },
+       {
+        "h": "4. Refund method"
+       },
+       {
+        "id": "method",
+        "p": "Refunds go back to the original payment method within 5 to 7 business days after we receive the item. Store credit is available on request."
+       },
+       {
+        "h": "5. Damaged items"
+       },
+       {
+        "id": "damaged",
+        "p": "Report a damaged item within 48 hours, with a photo of the item and its packaging. We pay for the return shipping."
+       }
+      ]
+     },
+     "cue": "matches",
+     "focus": "opened",
+     "highlight": {
+      "opened": "rgba(78,201,138,0.30)",
+      "fee": "rgba(78,201,138,0.30)",
+      "method": "rgba(78,201,138,0.30)"
+     },
+     "highlight_cue": "policy",
+     "marks": {
+      "opened": {
+       "text": "[1]",
+       "color": "#2f6fd6",
+       "cue": "cites"
+      },
+      "method": {
+       "text": "[2]",
+       "color": "#2f6fd6",
+       "cue": "cites"
+      },
+      "fee": {
+       "text": "[3]",
+       "color": "#2f6fd6",
+       "cue": "cites"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "s14",
+   "role": "payoff",
+   "narration": {
+    "en": "A few things decide whether RAG works in practice. Chunks that are too big, or too small. Retrieving too few passages, or too many. A stale index, when documents change and nobody re-embeds them. And not measuring: keep a small set of real questions, and check that retrieval finds the right chunk."
+   },
+   "headline": {
+    "en": "What actually *breaks*"
+   },
+   "dev": {
+    "kind": "notes",
+    "step": -1,
+    "chapter": "IN PRODUCTION",
+    "title": "rag-checklist.md",
+    "items": [
+     {
+      "title": "Chunk size",
+      "body": "too big dilutes the match · too small loses context",
+      "cue": "Chunks"
+     },
+     {
+      "title": "How many to retrieve (k)",
+      "body": "too few misses facts · too many adds noise",
+      "cue": "Retrieving"
+     },
+     {
+      "title": "A stale index",
+      "body": "re-embed whenever a document changes",
+      "cue": "stale",
+      "docs": 1,
+      "doc_tag": "v4.3"
+     },
+     {
+      "title": "Measure retrieval",
+      "body": "eval.py: real questions → expected chunk",
+      "cue": "measuring",
+      "mono": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "s15",
+   "role": "payoff",
+   "narration": {
+    "en": "To go further, combine two searches. Keyword search catches exact terms, like product codes. Vector search catches meaning. Merge both lists, then let a re-ranker, a small model that reads the question and each passage together, re-order the top results. Both usually help more than switching to a bigger language model."
+   },
+   "headline": {
+    "en": "Going *further*"
+   },
+   "dev": {
+    "kind": "diagram",
+    "step": 4,
+    "chapter": "IN PRODUCTION",
+    "title": "hybrid-retrieval.excalidraw",
+    "nodes": [
+     {
+      "label": "Keyword search (BM25)",
+      "sub": "exact terms: SKU-4471, \"restocking\"",
+      "icon": "text-search",
+      "cue": "Keyword",
+      "mono": true
+     },
+     {
+      "label": "Vector search",
+      "sub": "meaning: \"money back\" ≈ \"refund\"",
+      "icon": "scatter-chart",
+      "cue": "Vector"
+     },
+     {
+      "label": "Merge both lists",
+      "sub": "reciprocal rank fusion",
+      "icon": "git-merge",
+      "cue": "Merge"
+     },
+     {
+      "label": "Re-ranker",
+      "sub": "cross-encoder reads question + passage",
+      "icon": "list-ordered",
+      "cue": "reranker",
+      "color": "#e5c07b"
+     },
+     {
+      "label": "Top 4 passages → LLM",
+      "sub": "better context beats a bigger model",
+      "icon": "cpu",
+      "cue": "bigger",
+      "color": "#4ec98a"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s16",
+   "role": "cta",
+   "narration": {
+    "en": "So that's RAG: ingest, chunk, embed, store, retrieve, and generate. Six steps, a few dozen lines of Python, and your model answers from your data, instead of from its memory. Try it on your own documents, and see what it finds."
+   },
+   "headline": {
+    "en": "RAG in *six steps*"
+   },
+   "dev": {
+    "kind": "diagram",
+    "step": -1,
+    "rail_all": true,
+    "chapter": "RECAP",
+    "title": "rag-demo/README.md",
+    "nodes": [
+     {
+      "label": "Ingest",
+      "sub": "ingest.py · pypdf",
+      "icon": "file-input",
+      "cue": "ingest",
+      "mono": true,
+      "docs": 3
+     },
+     {
+      "label": "Chunk",
+      "sub": "chunk.py · 500 chars, 80 overlap",
+      "icon": "scissors",
+      "cue": "chunk",
+      "mono": true
+     },
+     {
+      "label": "Embed",
+      "sub": "embed.py · all-MiniLM-L6-v2",
+      "icon": "binary",
+      "cue": "embed",
+      "mono": true
+     },
+     {
+      "label": "Store",
+      "sub": "store.py · Chroma, cosine",
+      "icon": "database",
+      "cue": "store",
+      "mono": true
+     },
+     {
+      "label": "Retrieve",
+      "sub": "retrieve.py · top 4",
+      "icon": "search",
+      "cue": "retrieve",
+      "mono": true
+     },
+     {
+      "label": "Generate",
+      "sub": "generate.py · Llama 3.1 via Ollama",
+      "icon": "sparkles",
+      "cue": "generate",
+      "mono": true,
+      "color": "#4ec98a"
+     }
+    ]
+   }
+  }
+ ],
+ "hosts": [
+  "david"
+ ]
+}

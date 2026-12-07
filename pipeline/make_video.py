@@ -134,11 +134,14 @@ def main() -> None:
     ap.add_argument("--lang", required=True, choices=["en", "hi", "hl"], help="en English, hi Hindi, hl Hinglish (Roman captions, Devanagari voice text)")
     ap.add_argument("--out")
     ap.add_argument("--name")
-    ap.add_argument("--mode", default="max", choices=["fast", "max", "cinematic"],
-                    help="fast draft (~3-6 min/120s) | max quality (~20-30 min/120s) | cinematic-max (up to ~2 h/120s)")
+    ap.add_argument("--mode", default="max", choices=["preview", "fast", "max", "cinematic"],
+                    help="preview (half resolution, no QC) | fast draft | max quality | cinematic-max: see config/render_profiles.json")
+    ap.add_argument("--resolution", default="1080", choices=["1080", "4k"], help="1080x1920 (default) or 2160x3840")
     ap.add_argument("--rounds", type=int, default=None, help="max auto-fix rounds after QC (default by mode: 0/2/4)")
     ap.add_argument("--allow-lint-fail", action="store_true")
     ap.add_argument("--skip-qc", action="store_true", help="style samples only: no QC pass")
+    ap.add_argument("--brand", action="store_true", help="add the company logo (config/brand.json)")
+    ap.add_argument("--no-brand", action="store_true", help="leave the company logo (config/brand.json) off this video")
     ap.add_argument("--voice-only", action="store_true", help="generate + check the voice, then stop (to render 3D shots to the voice's length)")
     a = ap.parse_args()
     engines.check_links()
@@ -152,16 +155,27 @@ def main() -> None:
     board = json.loads(sb.read_text())
     lang = a.lang
     mode = a.mode
-    rounds_max = a.rounds if a.rounds is not None else {"fast": 0, "max": 2, "cinematic": 4}[mode]
+    prof = engines.profiles()["modes"][mode]
+    # preview shares fast mode's voice (same cache key, same single take): a preview never spends extra ElevenLabs credits
+    vmode = "fast" if mode == "preview" else mode
+    if mode == "preview":
+        a.skip_qc = True
+    scale = float(prof.get("scale", 1)) * float(engines.profiles()["resolutions"][a.resolution]["scale"])
+    # supersampling (styles.json "supersample": 2): Remotion renders at N x the output size and the export step scales it
+    # down with Lanczos, so small text, thin lines and moving shapes come out sharper. 4K output is already rendered at 2x.
+    ss = float(st.get("supersample", 1)) if a.resolution == "1080" else 1.0
+    out_size = (round(1080 * scale / 2) * 2, round(1920 * scale / 2) * 2) if ss > 1 else None
+    rounds_max = a.rounds if a.rounds is not None else int(prof.get("rounds", 0))
     doc = a.style == "documentary-history"
     root = Path(a.out).resolve() if a.out else sb.parent
     work = root / "work"; work.mkdir(parents=True, exist_ok=True)
     log = work / f"pipeline-{lang}.log"
     slug = board.get("slug") or sb.parent.name
-    base_name = a.name or f"{slug}-{a.style}-{lang}"
+    base_name = (a.name or f"{slug}-{a.style}-{lang}") + ("-preview" if mode == "preview" else "") + ("-4k" if a.resolution == "4k" else "")
     job = f"{slug}-{lang}"
     t0 = time.time()
-    report = {"title": board.get("title"), "topic": board.get("topic"), "lang": lang, "style": a.style, "engine": st["engine"], "mode": mode,
+    report = {"title": board.get("title"), "topic": board.get("topic"), "lang": lang, "style": a.style, "engine": st["engine"], "mode": mode, "resolution": a.resolution,
+              "machine": plat.hw(),
               "hook_pattern": board.get("hook_pattern"), "hook": board["scenes"][0]["narration"][lang], "steps": {}, "fixes": []}
 
     def step_time(name, t):
@@ -184,7 +198,7 @@ def main() -> None:
 
     vdir = root / "voice" / lang
     vkey = __import__("hashlib").sha1(json.dumps([[s["id"], s["narration"][lang], s["narration"].get("hl_voice") if lang == "hl" else "", (s.get("stage") or {}).get("speaker")] for s in board["scenes"]]
-                                                 + [board.get("characters"), (ROOT / "pipeline" / "voice_config.json").read_text(), (ROOT / "config" / "voices.json").read_text(), mode, doc, st.get("voices"),
+                                                 + [board.get("characters"), (ROOT / "pipeline" / "voice_config.json").read_text(), (ROOT / "config" / "voices.json").read_text(), vmode, doc, st.get("voices"),
                                                     __import__("hashlib").md5((ROOT / "pipeline" / "voice_worker.py").read_bytes()).hexdigest()],
                                                  ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
     def voice(only=None):
@@ -194,7 +208,7 @@ def main() -> None:
             report["voice"] = {k: q[k] for k in ("model", "voice", "lines", "regenerated", "weak_left", "emphasis_shaped") if k in q}
             P("voice", "done", f"reused QC-checked voice ({q['model']}, {q['lines']} lines)"); return
         t = time.time(); P("voice", "start", "ElevenLabs voice (as delivered), Whisper-checking every scene" + (f" (redo {only})" if only else ""))
-        cmd = [PY_TTS, ROOT / "pipeline" / "voice_worker.py", "--board", sb, "--lang", lang, "--out", vdir, "--mode", mode,
+        cmd = [PY_TTS, ROOT / "pipeline" / "voice_worker.py", "--board", sb, "--lang", lang, "--out", vdir, "--mode", vmode,
                "--delivery", "documentary" if doc else "default", "--style", a.style]
         if only:
             cmd += ["--only", ",".join(only)]
@@ -251,14 +265,28 @@ def main() -> None:
             fo = sc.get("footage")
             if fo:
                 qs = fo.get("queries", [])
-                if mode == "fast":
-                    fo["queries"] = qs[:2]
+                if prof.get("footage_queries"):
+                    fo["queries"] = qs[:prof["footage_queries"]]
                 elif mode == "cinematic":   # more query variations per scene -> tighter matches
                     extra = [f"{q} {suf}" for q in qs[:2] for suf in (("painting", "historic photograph") if doc else ("photo", "close up"))]
                     fo["queries"] = list(dict.fromkeys(qs + extra))[:7]
                     fo["prefer"] = fo.get("prefer", "any")
         bf = work / "board-footage.json"
         bf.write_text(json.dumps(b2, ensure_ascii=False))
+        # same searches as last time (and same footage.py): reuse the picks on disk instead of searching, downloading and
+        # CLIP-ranking again (~40 s per video, all of it network-bound); any missing file forces a fresh pick
+        import hashlib
+        fkey = hashlib.sha1(json.dumps([[sc["id"], sc.get("visual"), sc.get("footage")] for sc in b2["scenes"]]
+                                       + [hashlib.md5((ROOT / "pipeline" / "footage.py").read_bytes()).hexdigest(), board.get("region"), board.get("lang")],
+                                       sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+        kf, fj = fdir / "footage.key", fdir / "footage.json"
+        if kf.exists() and fj.exists() and kf.read_text().strip() == fkey:
+            cached = json.loads(fj.read_text())
+            if all((fdir / v[k]).exists() for v in cached.values() if not v.get("rejected") for k in ("src", "fg", "blur") if v.get(k)):
+                picks = cached
+                P("footage", "done", f"reused {sum(not v.get('rejected') for v in picks.values())} footage picks (searches unchanged)")
+                step_time("footage", t)
+                return
         code = ("import sys, json; sys.path.insert(0, 'pipeline'); import footage; from pathlib import Path; "
                 f"footage.fetch_all(json.load(open({str(bf)!r})), Path({str(fdir)!r}))")
         r = subprocess.run([str(PY), "-c", code], cwd=ROOT, capture_output=True, text=True)
@@ -267,6 +295,7 @@ def main() -> None:
         if r.returncode != 0:
             P("footage", "fail", r.stderr[-600:]); sys.exit("footage failed")
         picks = json.loads((fdir / "footage.json").read_text())
+        kf.write_text(fkey)
         ok = [k for k, v in picks.items() if not v.get("rejected")]
         rej = [k for k, v in picks.items() if v.get("rejected")]
         why = sorted({("not relevant enough" if "relevance" in (picks[k].get("rejected") or "") else "download/search error") for k in rej})
@@ -339,7 +368,7 @@ def main() -> None:
         step_time("timing", t)
         t = time.time()
         P("base", "start", "rendering explainroo scenes (motion blur)" if ex_style != "_audio" else "mixing voice + music")
-        base_mp4 = engines.explainroo_render(proj, log, ({"fast": "fast", "max": "final", "cinematic": "final"}[mode]) if ex_style != "_audio" else "draft")
+        base_mp4 = engines.explainroo_render(proj, log, ({"preview": "draft", "fast": "fast", "max": "final", "cinematic": "final"}[mode]) if ex_style != "_audio" else "draft")
         P("base", "done", base_mp4.name); step_time("base", t)
         # ---- composite
         t = time.time(); P("composite", "start", "Remotion: scenes, footage motion, dissolves, karaoke captions")
@@ -348,11 +377,17 @@ def main() -> None:
         if ex_style != "_audio":
             assets.append(base_mp4); base_rel = base_mp4.name
         props = build_props(board, lang, a.style, timing, picks, base_rel, vdir)
+        brand_f = ROOT / "config" / "brand.json"
+        brand = json.loads(brand_f.read_text(encoding="utf-8")) if brand_f.exists() else {}
+        want = a.brand or (not a.no_brand and brand.get("default") == "on")   # "ask" is answered by video.py (--brand / --no-brand)
+        if want and brand:
+            if (ROOT / "styles" / "remotion" / "public" / brand.get("logo", "-")).exists():
+                props["brand"] = {**{k: v for k, v in brand.items() if not k.startswith("_")}, **(st.get("brand_slot") or {})}
         (work / f"props-{lang}.json").write_text(json.dumps(props, ensure_ascii=False))
-        comp = engines.render_remotion(props, assets, job, work / f"composite-{lang}.mp4", log)
+        comp = engines.render_remotion(props, assets, job, work / f"composite-{lang}.mp4", log, scale=scale * ss)
         P("composite", "done", comp.name); step_time("composite", t)
         # ---- export
-        t = time.time(); P("export", "start", {"fast": "x264 veryfast CRF 20", "max": "x264 slow CRF 14", "cinematic": "x264 veryslow CRF 13"}[mode] + " · 30 fps · light sharpen · loudnorm -15 LUFS")
+        t = time.time(); P("export", "start", (f"x264 {prof['x264_preset']} CRF {prof['crf']}" if a.resolution == "1080" else "4K VideoToolbox HEVC") + " · 30 fps · light sharpen · loudnorm -15 LUFS")
         clean = False   # no denoise: it softens detail; output stays crisp (light unsharp only)
         # audio: narration master + niche music bed (sidechain-ducked) + whoosh/ding cues from the edit
         import sound_design, soundfile as _sf
@@ -364,7 +399,7 @@ def main() -> None:
         mix = sound_design.mix_audio(base_mp4, proj / mj["file"] if mj else None, sfx_wav, mix_wav, work, board.get("_music_lu", 8.0 if a.style == "documentary-history" else 10.0))   # documentary: fuller bed (reference ~6.6 dB under the voice)
         report["audio"] = {"music_mood": mj.get("mood"), "niche": mj.get("niche"), "sfx_cues": cues, **mix}
         step_time("music_sfx_mix", t_mix)
-        engines.finish(comp, mix_wav, final, log, sharpen=a.style != "pixel-art", denoise=clean, mode=mode)
+        engines.finish(comp, mix_wav, final, log, sharpen=a.style != "pixel-art", denoise=clean, mode=mode, resolution=a.resolution, size=out_size)
         P("export", "done", str(final)); step_time("export", t)
         return props
 
@@ -390,7 +425,7 @@ def main() -> None:
     report["slug"] = slug
     props = render_all()
     if a.skip_qc:
-        report.update(qc=[], qc_pass=True, output={"file": str(final), "duration_s": props["duration"]}, note="sample render, QC skipped")
+        report.update(qc=[], qc_pass=True, output={"file": str(final), "duration_s": props["duration"]}, note="preview: half resolution, QC skipped" if mode == "preview" else "sample render, QC skipped")
         (root / "final" / f"{base_name}.report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
         P("done", "done", str(final)); return
     checks = qc(props)
@@ -427,6 +462,12 @@ def main() -> None:
             board["_music_lu"] = board.get("_music_lu", 10.0) + (3.0 if by["music"].get("voice_over_music_db", 99) < 12 else 0.0)
             did.append(f"music bed {board['_music_lu']:.0f} LU under the voice")
         if not did:
+            # layout checks measure the composition itself: a re-render draws the same frames, so it cannot change them
+            # (measured: a blind round on a balance-only failure cost 80 s of an M5 Pro max render for an identical result)
+            failed = {c["name"] for c in checks if not c["pass"]}
+            if failed and failed <= {"balance", "text-layout", "caption-band"}:
+                P("fix", "fail", "no targeted fix for layout check(s) " + ", ".join(sorted(failed)) + ": a re-render would draw the same frames")
+                break
             if any(f["actions"] and f["actions"][0].startswith("re-render (no targeted") for f in report["fixes"]):
                 P("fix", "fail", "no targeted fix left for: " + ", ".join(c["name"] for c in checks if not c["pass"]))
                 break                      # a second blind re-render never changes the result: stop and report honestly

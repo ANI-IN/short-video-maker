@@ -1,0 +1,2991 @@
+{
+ "title": "Multi-Agent Systems",
+ "topic": "Multi-agent AI systems: orchestrator-workers, handoffs, critic loops, group chat, failure modes and design rules",
+ "slug": "multi-agent-systems",
+ "source": "own-script",
+ "region": "us",
+ "music_mood": "tech",
+ "hosts": [
+  "david"
+ ],
+ "scenes": [
+  {
+   "id": "s01",
+   "role": "hook",
+   "narration": {
+    "en": "Give one AI agent a big job: compare the top five vector databases on price, speed, and licensing, by tomorrow. It searches, reads, takes notes, and searches again. Forty minutes in, its context window is packed, the early findings have faded, and the answers start to drift. So the obvious move is to hire a team."
+   },
+   "headline": {
+    "en": "One agent. *Too much* work."
+   },
+   "render_subject": "a single AI agent console pane overloaded with tool call logs and a full red context gauge",
+   "af": {
+    "kicker": "the problem",
+    "run": "vector-db-diligence",
+    "c": "red",
+    "blocks": [
+     {
+      "kind": "floor",
+      "cue": 0,
+      "lead": {
+       "id": "solo",
+       "name": "Research agent",
+       "model": "one agent · 200k context window",
+       "c": "lead",
+       "icon": "bot",
+       "max": 200000,
+       "ctx": [
+        {
+         "cue": 0,
+         "v": 0.06
+        },
+        {
+         "cue": "searches",
+         "v": 0.34,
+         "d": 3
+        },
+        {
+         "cue": "Forty",
+         "v": 0.78,
+         "d": 3
+        },
+        {
+         "cue": "packed",
+         "v": 0.97,
+         "d": 1.5
+        }
+       ],
+       "status": [
+        {
+         "cue": 0,
+         "s": "working"
+        },
+        {
+         "cue": "drift",
+         "s": "drift"
+        }
+       ],
+       "lines": [
+        {
+         "cue": "big",
+         "k": "call",
+         "text": "web_search(\"pinecone serverless pricing\")"
+        },
+        {
+         "cue": "compare",
+         "k": "res",
+         "text": "10 results · 6.2k tokens"
+        },
+        {
+         "cue": "price",
+         "k": "call",
+         "text": "fetch(\"weaviate.io/pricing\")"
+        },
+        {
+         "cue": "licensing",
+         "k": "res",
+         "text": "page text · 9.8k tokens"
+        },
+        {
+         "cue": "tomorrow",
+         "k": "note",
+         "text": "notes: weaviate has managed + self-host"
+        },
+        {
+         "cue": "searches",
+         "k": "call",
+         "text": "web_search(\"qdrant latency benchmark\")"
+        },
+        {
+         "cue": "reads",
+         "k": "res",
+         "text": "8 results · 5.1k tokens"
+        },
+        {
+         "cue": "takes",
+         "k": "call",
+         "text": "fetch(\"milvus.io/docs/benchmark.md\")"
+        },
+        {
+         "cue": "again",
+         "k": "res",
+         "text": "page text · 14.3k tokens"
+        },
+        {
+         "cue": "Forty",
+         "k": "call",
+         "text": "web_search(\"pgvector hnsw recall\")"
+        },
+        {
+         "cue": "minutes",
+         "k": "res",
+         "text": "9 results · 7.7k tokens"
+        },
+        {
+         "cue": "packed",
+         "k": "call",
+         "text": "fetch(\"github.com/pgvector/pgvector\")"
+        },
+        {
+         "cue": "early",
+         "k": "warn",
+         "text": "early notes pushed out of context"
+        },
+        {
+         "cue": "faded",
+         "k": "call",
+         "text": "web_search(\"pinecone pricing\")  # again"
+        },
+        {
+         "cue": "drift",
+         "k": "err",
+         "text": "conflicts with an earlier note"
+        },
+        {
+         "cue": "obvious",
+         "k": "note",
+         "text": "draft table: 3 of 5 rows filled"
+        }
+       ],
+       "flags": [
+        {
+         "cue": "packed",
+         "text": "CONTEXT 97%"
+        }
+       ]
+      }
+     }
+    ],
+    "cam": [
+     {
+      "cue": 0,
+      "z": 1
+     },
+     {
+      "cue": "Forty",
+      "z": 1.035,
+      "y": 20,
+      "d": 4
+     },
+     {
+      "cue": "obvious",
+      "z": 1,
+      "d": 1.6
+     }
+    ],
+    "meter": [
+     {
+      "cue": 0,
+      "agents": 1,
+      "tokens": 4000,
+      "cost": 0.02,
+      "d": 0.5
+     },
+     {
+      "cue": "searches",
+      "tokens": 180000,
+      "cost": 0.62,
+      "d": 5
+     },
+     {
+      "cue": "Forty",
+      "tokens": 520000,
+      "cost": 1.71,
+      "d": 5
+     },
+     {
+      "cue": "drift",
+      "tokens": 690000,
+      "cost": 2.28,
+      "d": 4
+     }
+    ],
+    "act": [
+     {
+      "cue": 0,
+      "lane": 0,
+      "label": "research agent",
+      "c": "lead"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s02",
+   "role": "setup",
+   "narration": {
+    "en": "A multi-agent system is several language model agents working on one goal. Each has its own instructions, its own tools, and, most importantly, its own context window. Something coordinates them: plain code, or another agent. That separation is the whole trick, and also the whole risk."
+   },
+   "headline": {
+    "en": "What makes it *multi-agent*"
+   },
+   "render_subject": "diagram of a coordinator node connected to three AI agent cards, each with its own tools and context window bar",
+   "af": {
+    "kicker": "definition",
+    "blocks": [
+     {
+      "kind": "topo",
+      "cue": 0,
+      "nodes": [
+       {
+        "id": "co",
+        "label": "Coordinator",
+        "sub": "plain code, or an agent",
+        "x": 500,
+        "y": 130,
+        "w": 470,
+        "c": "lead",
+        "icon": "git-fork",
+        "cue": 0.3,
+        "hot": [
+         {
+          "cue": "Something",
+          "until": "That"
+         }
+        ],
+        "dim": []
+       },
+       {
+        "id": "a",
+        "label": "Agent A",
+        "sub": "own prompt",
+        "x": 170,
+        "y": 640,
+        "w": 300,
+        "h": 150,
+        "c": "teal",
+        "icon": "bot",
+        "cue": 0.42,
+        "ctx": 0.42,
+        "hot": [
+         {
+          "cue": "instructions",
+          "until": "tools"
+         }
+        ]
+       },
+       {
+        "id": "b",
+        "label": "Agent B",
+        "sub": "own tools",
+        "x": 500,
+        "y": 640,
+        "w": 300,
+        "h": 150,
+        "c": "amber",
+        "icon": "bot",
+        "cue": 0.54,
+        "ctx": 0.66,
+        "hot": [
+         {
+          "cue": "tools",
+          "until": "most"
+         }
+        ]
+       },
+       {
+        "id": "c",
+        "label": "Agent C",
+        "sub": "own context",
+        "x": 830,
+        "y": 640,
+        "w": 300,
+        "h": 150,
+        "c": "rose",
+        "icon": "bot",
+        "cue": 0.66,
+        "ctx": 0.3,
+        "hot": [
+         {
+          "cue": "context",
+          "until": "Something"
+         }
+        ]
+       },
+       {
+        "id": "ta",
+        "label": "web_search",
+        "x": 170,
+        "y": 930,
+        "w": 270,
+        "h": 84,
+        "c": "slate",
+        "icon": "globe",
+        "cue": 0.78,
+        "fs": 24
+       },
+       {
+        "id": "tb",
+        "label": "run_sql",
+        "x": 500,
+        "y": 930,
+        "w": 270,
+        "h": 84,
+        "c": "slate",
+        "icon": "database",
+        "cue": 0.9,
+        "fs": 24
+       },
+       {
+        "id": "tc",
+        "label": "code_exec",
+        "x": 830,
+        "y": 930,
+        "w": 270,
+        "h": 84,
+        "c": "slate",
+        "icon": "terminal",
+        "cue": 1.02,
+        "fs": 24
+       }
+      ],
+      "edges": [
+       {
+        "id": "e1",
+        "a": "co",
+        "b": "a",
+        "cue": 0.7,
+        "c": "teal",
+        "hot": [
+         {
+          "cue": "trick",
+          "until": "risk"
+         }
+        ]
+       },
+       {
+        "id": "e2",
+        "a": "co",
+        "b": "b",
+        "cue": 0.78,
+        "c": "amber",
+        "hot": [
+         {
+          "cue": "trick",
+          "until": "risk"
+         }
+        ]
+       },
+       {
+        "id": "e3",
+        "a": "co",
+        "b": "c",
+        "cue": 0.86,
+        "c": "rose",
+        "hot": [
+         {
+          "cue": "trick",
+          "until": "risk"
+         }
+        ]
+       },
+       {
+        "id": "t1",
+        "a": "a",
+        "b": "ta",
+        "cue": 0.94,
+        "dash": true
+       },
+       {
+        "id": "t2",
+        "a": "b",
+        "b": "tb",
+        "cue": 1.02,
+        "dash": true
+       },
+       {
+        "id": "t3",
+        "a": "c",
+        "b": "tc",
+        "cue": 1.1,
+        "dash": true
+       }
+      ],
+      "pulses": [
+       {
+        "cue": "plain",
+        "every": 0.55,
+        "edges": [
+         "e1",
+         "e2",
+         "e3"
+        ],
+        "alt": true,
+        "until": "risk",
+        "dur": 0.9
+       }
+      ],
+      "badges": [
+       {
+        "node": "c",
+        "cue": "context",
+        "until": "Something",
+        "text": "isolated",
+        "c": "rose"
+       },
+       {
+        "node": "co",
+        "cue": "risk",
+        "text": "who shares what?",
+        "c": "red"
+       }
+      ]
+     }
+    ],
+    "meter": [
+     {
+      "cue": 0,
+      "agents": 1
+     }
+    ],
+    "act": [
+     {
+      "cue": "several",
+      "lane": 1,
+      "label": "agent A",
+      "c": "teal"
+     },
+     {
+      "cue": "language",
+      "lane": 2,
+      "label": "agent B",
+      "c": "amber"
+     },
+     {
+      "cue": "agents",
+      "lane": 3,
+      "label": "agent C",
+      "c": "rose"
+     },
+     {
+      "cue": "Something",
+      "lane": 0,
+      "label": "coordinator",
+      "c": "lead"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s03",
+   "role": "payoff",
+   "narration": {
+    "en": "The most proven pattern is orchestrator and workers. A lead agent reads the task, writes a plan, and spins up one subagent per database. Each gets a precise brief: what to find, which sources to trust, what format to return, and when to stop. Then they all run at the same time."
+   },
+   "headline": {
+    "en": "Orchestrator and *workers*"
+   },
+   "render_subject": "lead AI agent pane with a plan checklist spawning five worker agent panes, briefs flying between them",
+   "af": {
+    "kicker": "pattern 1",
+    "c": "lead",
+    "blocks": [
+     {
+      "kind": "floor",
+      "cue": 0,
+      "leadH": 360,
+      "lead": {
+       "id": "lead",
+       "name": "Lead agent",
+       "model": "large model · plans and merges",
+       "c": "lead",
+       "icon": "crown",
+       "max": 200000,
+       "ctx": [
+        {
+         "cue": 0,
+         "v": 0.03
+        },
+        {
+         "cue": "plan",
+         "v": 0.06
+        }
+       ],
+       "status": [
+        {
+         "cue": 0,
+         "s": "planning"
+        },
+        {
+         "cue": "same",
+         "s": "waiting"
+        }
+       ],
+       "plan": [
+        {
+         "text": "Split by database",
+         "cue": "plan"
+        },
+        {
+         "text": "Brief each worker",
+         "cue": "spins",
+         "done": "precise"
+        },
+        {
+         "text": "Merge into one table",
+         "cue": "format"
+        },
+        {
+         "text": "Check sources",
+         "cue": "stop"
+        }
+       ],
+       "inboxTitle": "BRIEFS SENT",
+       "inbox": [
+        {
+         "cue": "find",
+         "text": "find: price, p95 latency, license",
+         "c": "lead"
+        },
+        {
+         "cue": "sources",
+         "text": "sources: official docs first",
+         "c": "lead"
+        },
+        {
+         "cue": "format",
+         "text": "return: JSON, under 300 words",
+         "c": "lead"
+        },
+        {
+         "cue": "stop",
+         "text": "stop after 15 tool calls",
+         "c": "lead"
+        }
+       ]
+      },
+      "workers": [
+       {
+        "id": "w1",
+        "name": "Pinecone",
+        "model": "",
+        "c": "teal",
+        "icon": "search",
+        "cue": "spins",
+        "max": 200000,
+        "lines": [
+         {
+          "cue": "find",
+          "k": "note",
+          "text": "brief received"
+         },
+         {
+          "cue": "sources",
+          "k": "call",
+          "text": "web_search(\"pinecone pricing\")"
+         },
+         {
+          "cue": "format",
+          "k": "res",
+          "text": "7 results · 4.8k tokens"
+         },
+         {
+          "cue": "stop",
+          "k": "call",
+          "text": "fetch(\"pinecone docs\")"
+         },
+         {
+          "cue": "same",
+          "k": "res",
+          "text": "page text · 9.6k tokens"
+         }
+        ],
+        "ctx": [
+         {
+          "cue": 0,
+          "v": 0.0
+         },
+         {
+          "cue": "sources",
+          "v": 0.07
+         },
+         {
+          "cue": "same",
+          "v": 0.12
+         }
+        ],
+        "status": [
+         {
+          "cue": 0,
+          "s": "idle"
+         },
+         {
+          "cue": "find",
+          "s": "working"
+         }
+        ],
+        "flags": []
+       },
+       {
+        "id": "w2",
+        "name": "Weaviate",
+        "model": "",
+        "c": "amber",
+        "icon": "search",
+        "cue": "subagent",
+        "max": 200000,
+        "lines": [
+         {
+          "cue": "find",
+          "k": "note",
+          "text": "brief received"
+         },
+         {
+          "cue": "sources",
+          "k": "call",
+          "text": "web_search(\"weaviate pricing\")"
+         },
+         {
+          "cue": "format",
+          "k": "res",
+          "text": "7 results · 4.8k tokens"
+         },
+         {
+          "cue": "stop",
+          "k": "call",
+          "text": "fetch(\"weaviate docs\")"
+         },
+         {
+          "cue": "same",
+          "k": "res",
+          "text": "page text · 9.6k tokens"
+         }
+        ],
+        "ctx": [
+         {
+          "cue": 0,
+          "v": 0.0
+         },
+         {
+          "cue": "sources",
+          "v": 0.07
+         },
+         {
+          "cue": "same",
+          "v": 0.12
+         }
+        ],
+        "status": [
+         {
+          "cue": 0,
+          "s": "idle"
+         },
+         {
+          "cue": "find",
+          "s": "working"
+         }
+        ],
+        "flags": []
+       },
+       {
+        "id": "w3",
+        "name": "Qdrant",
+        "model": "",
+        "c": "rose",
+        "icon": "search",
+        "cue": "per",
+        "max": 200000,
+        "lines": [
+         {
+          "cue": "find",
+          "k": "note",
+          "text": "brief received"
+         },
+         {
+          "cue": "sources",
+          "k": "call",
+          "text": "web_search(\"qdrant pricing\")"
+         },
+         {
+          "cue": "format",
+          "k": "res",
+          "text": "7 results · 4.8k tokens"
+         },
+         {
+          "cue": "stop",
+          "k": "call",
+          "text": "fetch(\"qdrant docs\")"
+         },
+         {
+          "cue": "same",
+          "k": "res",
+          "text": "page text · 9.6k tokens"
+         }
+        ],
+        "ctx": [
+         {
+          "cue": 0,
+          "v": 0.0
+         },
+         {
+          "cue": "sources",
+          "v": 0.07
+         },
+         {
+          "cue": "same",
+          "v": 0.12
+         }
+        ],
+        "status": [
+         {
+          "cue": 0,
+          "s": "idle"
+         },
+         {
+          "cue": "find",
+          "s": "working"
+         }
+        ],
+        "flags": []
+       },
+       {
+        "id": "w4",
+        "name": "Milvus",
+        "model": "",
+        "c": "sky",
+        "icon": "search",
+        "cue": "database",
+        "max": 200000,
+        "lines": [
+         {
+          "cue": "find",
+          "k": "note",
+          "text": "brief received"
+         },
+         {
+          "cue": "sources",
+          "k": "call",
+          "text": "web_search(\"milvus pricing\")"
+         },
+         {
+          "cue": "format",
+          "k": "res",
+          "text": "7 results · 4.8k tokens"
+         },
+         {
+          "cue": "stop",
+          "k": "call",
+          "text": "fetch(\"milvus docs\")"
+         },
+         {
+          "cue": "same",
+          "k": "res",
+          "text": "page text · 9.6k tokens"
+         }
+        ],
+        "ctx": [
+         {
+          "cue": 0,
+          "v": 0.0
+         },
+         {
+          "cue": "sources",
+          "v": 0.07
+         },
+         {
+          "cue": "same",
+          "v": 0.12
+         }
+        ],
+        "status": [
+         {
+          "cue": 0,
+          "s": "idle"
+         },
+         {
+          "cue": "find",
+          "s": "working"
+         }
+        ],
+        "flags": []
+       },
+       {
+        "id": "w5",
+        "name": "pgvector",
+        "model": "",
+        "c": "violet",
+        "icon": "search",
+        "cue": "Each",
+        "max": 200000,
+        "lines": [
+         {
+          "cue": "find",
+          "k": "note",
+          "text": "brief received"
+         },
+         {
+          "cue": "sources",
+          "k": "call",
+          "text": "web_search(\"pgvector pricing\")"
+         },
+         {
+          "cue": "format",
+          "k": "res",
+          "text": "7 results · 4.8k tokens"
+         },
+         {
+          "cue": "stop",
+          "k": "call",
+          "text": "fetch(\"pgvector docs\")"
+         },
+         {
+          "cue": "same",
+          "k": "res",
+          "text": "page text · 9.6k tokens"
+         }
+        ],
+        "ctx": [
+         {
+          "cue": 0,
+          "v": 0.0
+         },
+         {
+          "cue": "sources",
+          "v": 0.07
+         },
+         {
+          "cue": "same",
+          "v": 0.12
+         }
+        ],
+        "status": [
+         {
+          "cue": 0,
+          "s": "idle"
+         },
+         {
+          "cue": "find",
+          "s": "working"
+         }
+        ],
+        "flags": []
+       }
+      ],
+      "flows": [
+       {
+        "from": "lead",
+        "to": "w1",
+        "cue": "spins",
+        "label": "brief",
+        "c": "lead",
+        "dur": 1.0
+       },
+       {
+        "from": "lead",
+        "to": "w2",
+        "cue": "subagent",
+        "label": "brief",
+        "c": "lead",
+        "dur": 1.0
+       },
+       {
+        "from": "lead",
+        "to": "w3",
+        "cue": "per",
+        "label": "brief",
+        "c": "lead",
+        "dur": 1.0
+       },
+       {
+        "from": "lead",
+        "to": "w4",
+        "cue": "database",
+        "label": "brief",
+        "c": "lead",
+        "dur": 1.0
+       },
+       {
+        "from": "lead",
+        "to": "w5",
+        "cue": "Each",
+        "label": "brief",
+        "c": "lead",
+        "dur": 1.0
+       }
+      ]
+     }
+    ],
+    "meter": [
+     {
+      "cue": "spins",
+      "agents": 6,
+      "d": 2.5
+     },
+     {
+      "cue": "same",
+      "tokens": 760000,
+      "cost": 2.45,
+      "d": 3
+     }
+    ],
+    "act": [
+     {
+      "cue": 0,
+      "lane": 0,
+      "label": "lead · plan",
+      "c": "lead"
+     },
+     {
+      "cue": "spins",
+      "lane": 1,
+      "label": "pinecone",
+      "c": "teal"
+     },
+     {
+      "cue": "subagent",
+      "lane": 2,
+      "label": "weaviate",
+      "c": "amber"
+     },
+     {
+      "cue": "per",
+      "lane": 3,
+      "label": "qdrant",
+      "c": "rose"
+     },
+     {
+      "cue": "database",
+      "lane": 4,
+      "label": "milvus",
+      "c": "sky"
+     },
+     {
+      "cue": "Each",
+      "lane": 5,
+      "label": "pgvector",
+      "c": "violet"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s04",
+   "role": "payoff",
+   "narration": {
+    "en": "Here's why it works. Each worker burns through its own fresh context, forty thousand tokens of searching and reading. But it hands back only a one page summary. The lead never sees the noise, just five clean findings, so its own context stays small and sharp."
+   },
+   "headline": {
+    "en": "Fresh context, *compressed* results"
+   },
+   "render_subject": "worker AI agent panes with full context gauges sending compressed summary chips up to a lead agent inbox",
+   "af": {
+    "kicker": "why it works",
+    "c": "teal",
+    "blocks": [
+     {
+      "kind": "floor",
+      "enter": false,
+      "leadH": 360,
+      "lead": {
+       "id": "lead",
+       "name": "Lead agent",
+       "model": "large model · plans and merges",
+       "c": "lead",
+       "icon": "crown",
+       "max": 200000,
+       "ctx": [
+        {
+         "cue": 0,
+         "v": 0.06
+        },
+        {
+         "cue": "five",
+         "v": 0.09
+        }
+       ],
+       "status": [
+        {
+         "cue": 0,
+         "s": "waiting"
+        },
+        {
+         "cue": "five",
+         "s": "merging"
+        }
+       ],
+       "plan": [
+        {
+         "text": "Split by database",
+         "cue": 0,
+         "done": 0
+        },
+        {
+         "text": "Brief each worker",
+         "cue": 0,
+         "done": 0
+        },
+        {
+         "text": "Merge into one table",
+         "cue": 0
+        },
+        {
+         "text": "Check sources",
+         "cue": 0
+        }
+       ],
+       "inboxTitle": "INBOX · SUMMARIES",
+       "inbox": [
+        {
+         "cue": "hands",
+         "text": "pinecone.json · 1.2k",
+         "c": "teal"
+        },
+        {
+         "cue": "only",
+         "text": "weaviate.json · 1.2k",
+         "c": "amber"
+        },
+        {
+         "cue": "one",
+         "text": "qdrant.json · 1.2k",
+         "c": "rose"
+        },
+        {
+         "cue": "page",
+         "text": "milvus.json · 1.2k",
+         "c": "sky"
+        },
+        {
+         "cue": "summary",
+         "text": "pgvector.json · 1.2k",
+         "c": "violet"
+        }
+       ]
+      },
+      "workers": [
+       {
+        "id": "w1",
+        "name": "Pinecone",
+        "model": "",
+        "c": "teal",
+        "icon": "search",
+        "cue": 0,
+        "max": 200000,
+        "lines": [
+         {
+          "cue": 0,
+          "k": "call",
+          "text": "web_search(\"pinecone pricing\")"
+         },
+         {
+          "cue": 0,
+          "k": "call",
+          "text": "fetch(\"pinecone docs\")"
+         },
+         {
+          "cue": "burns",
+          "k": "res",
+          "text": "page text · 11k tokens"
+         },
+         {
+          "cue": "fresh",
+          "k": "call",
+          "text": "fetch(\"pinecone benchmarks\")"
+         },
+         {
+          "cue": "forty",
+          "k": "res",
+          "text": "tables · 18k tokens"
+         },
+         {
+          "cue": "searching",
+          "k": "note",
+          "text": "license: checked"
+         },
+         {
+          "cue": "hands",
+          "k": "out",
+          "text": "summary.json · 1.2k tokens"
+         }
+        ],
+        "ctx": [
+         {
+          "cue": 0,
+          "v": 0.12
+         },
+         {
+          "cue": "burns",
+          "v": 0.2,
+          "d": 4
+         }
+        ],
+        "status": [
+         {
+          "cue": 0,
+          "s": "working"
+         },
+         {
+          "cue": "hands",
+          "s": "done"
+         }
+        ],
+        "flags": [
+         {
+          "cue": "forty",
+          "until": "hands",
+          "text": "40k used"
+         }
+        ]
+       },
+       {
+        "id": "w2",
+        "name": "Weaviate",
+        "model": "",
+        "c": "amber",
+        "icon": "search",
+        "cue": 0,
+        "max": 200000,
+        "lines": [
+         {
+          "cue": 0,
+          "k": "call",
+          "text": "web_search(\"weaviate pricing\")"
+         },
+         {
+          "cue": 0,
+          "k": "call",
+          "text": "fetch(\"weaviate docs\")"
+         },
+         {
+          "cue": "burns",
+          "k": "res",
+          "text": "page text · 11k tokens"
+         },
+         {
+          "cue": "fresh",
+          "k": "call",
+          "text": "fetch(\"weaviate benchmarks\")"
+         },
+         {
+          "cue": "forty",
+          "k": "res",
+          "text": "tables · 18k tokens"
+         },
+         {
+          "cue": "searching",
+          "k": "note",
+          "text": "license: checked"
+         },
+         {
+          "cue": "only",
+          "k": "out",
+          "text": "summary.json · 1.2k tokens"
+         }
+        ],
+        "ctx": [
+         {
+          "cue": 0,
+          "v": 0.12
+         },
+         {
+          "cue": "burns",
+          "v": 0.2,
+          "d": 4
+         }
+        ],
+        "status": [
+         {
+          "cue": 0,
+          "s": "working"
+         },
+         {
+          "cue": "only",
+          "s": "done"
+         }
+        ],
+        "flags": []
+       },
+       {
+        "id": "w3",
+        "name": "Qdrant",
+        "model": "",
+        "c": "rose",
+        "icon": "search",
+        "cue": 0,
+        "max": 200000,
+        "lines": [
+         {
+          "cue": 0,
+          "k": "call",
+          "text": "web_search(\"qdrant pricing\")"
+         },
+         {
+          "cue": 0,
+          "k": "call",
+          "text": "fetch(\"qdrant docs\")"
+         },
+         {
+          "cue": "burns",
+          "k": "res",
+          "text": "page text · 11k tokens"
+         },
+         {
+          "cue": "fresh",
+          "k": "call",
+          "text": "fetch(\"qdrant benchmarks\")"
+         },
+         {
+          "cue": "forty",
+          "k": "res",
+          "text": "tables · 18k tokens"
+         },
+         {
+          "cue": "searching",
+          "k": "note",
+          "text": "license: checked"
+         },
+         {
+          "cue": "one",
+          "k": "out",
+          "text": "summary.json · 1.2k tokens"
+         }
+        ],
+        "ctx": [
+         {
+          "cue": 0,
+          "v": 0.12
+         },
+         {
+          "cue": "burns",
+          "v": 0.2,
+          "d": 4
+         }
+        ],
+        "status": [
+         {
+          "cue": 0,
+          "s": "working"
+         },
+         {
+          "cue": "one",
+          "s": "done"
+         }
+        ],
+        "flags": []
+       },
+       {
+        "id": "w4",
+        "name": "Milvus",
+        "model": "",
+        "c": "sky",
+        "icon": "search",
+        "cue": 0,
+        "max": 200000,
+        "lines": [
+         {
+          "cue": 0,
+          "k": "call",
+          "text": "web_search(\"milvus pricing\")"
+         },
+         {
+          "cue": 0,
+          "k": "call",
+          "text": "fetch(\"milvus docs\")"
+         },
+         {
+          "cue": "burns",
+          "k": "res",
+          "text": "page text · 11k tokens"
+         },
+         {
+          "cue": "fresh",
+          "k": "call",
+          "text": "fetch(\"milvus benchmarks\")"
+         },
+         {
+          "cue": "forty",
+          "k": "res",
+          "text": "tables · 18k tokens"
+         },
+         {
+          "cue": "searching",
+          "k": "note",
+          "text": "license: checked"
+         },
+         {
+          "cue": "page",
+          "k": "out",
+          "text": "summary.json · 1.2k tokens"
+         }
+        ],
+        "ctx": [
+         {
+          "cue": 0,
+          "v": 0.12
+         },
+         {
+          "cue": "burns",
+          "v": 0.2,
+          "d": 4
+         }
+        ],
+        "status": [
+         {
+          "cue": 0,
+          "s": "working"
+         },
+         {
+          "cue": "page",
+          "s": "done"
+         }
+        ],
+        "flags": []
+       },
+       {
+        "id": "w5",
+        "name": "pgvector",
+        "model": "",
+        "c": "violet",
+        "icon": "search",
+        "cue": 0,
+        "max": 200000,
+        "lines": [
+         {
+          "cue": 0,
+          "k": "call",
+          "text": "web_search(\"pgvector pricing\")"
+         },
+         {
+          "cue": 0,
+          "k": "call",
+          "text": "fetch(\"pgvector docs\")"
+         },
+         {
+          "cue": "burns",
+          "k": "res",
+          "text": "page text · 11k tokens"
+         },
+         {
+          "cue": "fresh",
+          "k": "call",
+          "text": "fetch(\"pgvector benchmarks\")"
+         },
+         {
+          "cue": "forty",
+          "k": "res",
+          "text": "tables · 18k tokens"
+         },
+         {
+          "cue": "searching",
+          "k": "note",
+          "text": "license: checked"
+         },
+         {
+          "cue": "summary",
+          "k": "out",
+          "text": "summary.json · 1.2k tokens"
+         }
+        ],
+        "ctx": [
+         {
+          "cue": 0,
+          "v": 0.12
+         },
+         {
+          "cue": "burns",
+          "v": 0.2,
+          "d": 4
+         }
+        ],
+        "status": [
+         {
+          "cue": 0,
+          "s": "working"
+         },
+         {
+          "cue": "summary",
+          "s": "done"
+         }
+        ],
+        "flags": []
+       }
+      ],
+      "flows": [
+       {
+        "from": "w1",
+        "to": "lead",
+        "cue": "hands",
+        "label": "40k → 1.2k",
+        "c": "teal",
+        "dur": 1.2
+       },
+       {
+        "from": "w2",
+        "to": "lead",
+        "cue": "only",
+        "label": "40k → 1.2k",
+        "c": "amber",
+        "dur": 1.2
+       },
+       {
+        "from": "w3",
+        "to": "lead",
+        "cue": "one",
+        "label": "40k → 1.2k",
+        "c": "rose",
+        "dur": 1.2
+       },
+       {
+        "from": "w4",
+        "to": "lead",
+        "cue": "page",
+        "label": "40k → 1.2k",
+        "c": "sky",
+        "dur": 1.2
+       },
+       {
+        "from": "w5",
+        "to": "lead",
+        "cue": "summary",
+        "label": "40k → 1.2k",
+        "c": "violet",
+        "dur": 1.2
+       }
+      ]
+     }
+    ],
+    "cam": [
+     {
+      "cue": 0,
+      "z": 1
+     },
+     {
+      "cue": "Each",
+      "z": 1.32,
+      "x": -300,
+      "y": 40,
+      "d": 1.8
+     },
+     {
+      "cue": "hands",
+      "z": 1,
+      "x": 0,
+      "y": 0,
+      "d": 1.6
+     }
+    ],
+    "meter": [
+     {
+      "cue": "burns",
+      "tokens": 1650000,
+      "cost": 5.1,
+      "d": 6
+     },
+     {
+      "cue": "five",
+      "tokens": 1720000,
+      "cost": 5.42
+     }
+    ],
+    "act": [
+     {
+      "cue": 0,
+      "lane": 0,
+      "label": "lead · waiting",
+      "c": "slate",
+      "until": "five"
+     },
+     {
+      "cue": "five",
+      "lane": 0,
+      "label": "lead · merging",
+      "c": "lead"
+     },
+     {
+      "cue": 0,
+      "lane": 1,
+      "label": "pinecone",
+      "c": "teal",
+      "until": "hands"
+     },
+     {
+      "cue": 0,
+      "lane": 2,
+      "label": "weaviate",
+      "c": "amber",
+      "until": "only"
+     },
+     {
+      "cue": 0,
+      "lane": 3,
+      "label": "qdrant",
+      "c": "rose",
+      "until": "one"
+     },
+     {
+      "cue": 0,
+      "lane": 4,
+      "label": "milvus",
+      "c": "sky",
+      "until": "page"
+     },
+     {
+      "cue": 0,
+      "lane": 5,
+      "label": "pgvector",
+      "c": "violet",
+      "until": "summary"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s05",
+   "role": "proof",
+   "narration": {
+    "en": "Anthropic built its Research feature this way. A lead agent on Claude Opus 4, with Sonnet 4 subagents, beat a single Opus 4 agent by ninety point two percent on their internal research eval. Running subagents in parallel also cut research time by up to ninety percent on complex queries."
+   },
+   "headline": {
+    "en": "The *numbers*"
+   },
+   "render_subject": "big statistic card showing plus 90.2 percent with comparison bars for single agent versus multi-agent system",
+   "af": {
+    "kicker": "evidence",
+    "c": "lead",
+    "blocks": [
+     {
+      "kind": "stat",
+      "cue": 0,
+      "pre": true,
+      "kicker": "ANTHROPIC · MULTI-AGENT RESEARCH SYSTEM",
+      "big": {
+       "cue": 0.6,
+       "value": 90.2,
+       "decimals": 1,
+       "prefix": "+",
+       "suffix": "%",
+       "label": "vs a single agent on an internal research eval",
+       "c": "lead"
+      },
+      "bars": [
+       {
+        "cue": "single",
+        "label": "Single agent · Opus 4",
+        "v": 1.0,
+        "text": "1.00×",
+        "c": "slate"
+       },
+       {
+        "cue": "ninety",
+        "label": "Opus 4 lead + Sonnet 4 subagents",
+        "v": 1.902,
+        "text": "1.90×",
+        "c": "lead"
+       }
+      ],
+      "note": {
+       "cue": "Running",
+       "text": "Parallel subagents: up to 90% less research time on complex queries",
+       "icon": "timer",
+       "c": "teal"
+      },
+      "source": "Source: anthropic.com/engineering/multi-agent-research-system · Jun 13, 2025"
+     }
+    ],
+    "act": [
+     {
+      "cue": 0,
+      "lane": 0,
+      "label": "lead · merging",
+      "c": "lead"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s06",
+   "role": "proof",
+   "narration": {
+    "en": "But there's a catch. Agents use about four times the tokens of a chat. Multi-agent systems use about fifteen times. In their tests, token usage alone explained eighty percent of the difference in performance. You are buying quality with compute, so save it for valuable, parallel work."
+   },
+   "headline": {
+    "en": "The *bill*"
+   },
+   "render_subject": "bar chart comparing token usage of a chat, a single agent at 4x and a multi-agent system at 15x",
+   "af": {
+    "kicker": "the cost",
+    "c": "amber",
+    "blocks": [
+     {
+      "kind": "stat",
+      "cue": 0,
+      "pre": true,
+      "kicker": "TOKENS PER TASK · RELATIVE TO ONE CHAT",
+      "max": 15,
+      "big": {
+       "cue": 0.6,
+       "value": 15,
+       "prefix": "≈",
+       "suffix": "×",
+       "label": "the tokens of a chat, for a multi-agent system",
+       "c": "red"
+      },
+      "bars": [
+       {
+        "cue": "catch",
+        "label": "Chat",
+        "v": 1,
+        "text": "1×",
+        "c": "slate"
+       },
+       {
+        "cue": "four",
+        "label": "Single agent",
+        "v": 4,
+        "text": "≈4×",
+        "c": "amber"
+       },
+       {
+        "cue": "fifteen",
+        "label": "Multi-agent system",
+        "v": 15,
+        "text": "≈15×",
+        "c": "red"
+       }
+      ],
+      "note": {
+       "cue": "eighty",
+       "text": "Token usage alone explained 80% of the performance variance (BrowseComp)",
+       "icon": "chart-pie",
+       "c": "amber"
+      },
+      "source": "Source: anthropic.com/engineering/multi-agent-research-system · Jun 13, 2025"
+     }
+    ],
+    "meter": [
+     {
+      "cue": "fifteen",
+      "tokens": 1900000,
+      "cost": 6.2,
+      "d": 2
+     }
+    ],
+    "act": [
+     {
+      "cue": 0,
+      "lane": 0,
+      "label": "lead · merging",
+      "c": "lead",
+      "until": "buying"
+     },
+     {
+      "cue": "buying",
+      "lane": 0,
+      "label": "lead · report",
+      "c": "green"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s07",
+   "role": "payoff",
+   "narration": {
+    "en": "The second pattern is the handoff. A triage agent talks to the customer, decides who should handle it, and transfers the whole conversation to a specialist, like billing or refunds. Only one agent is in charge at any moment, which keeps it simple, and easy to debug."
+   },
+   "headline": {
+    "en": "Pattern 2: *handoffs*"
+   },
+   "render_subject": "diagram of a customer, a triage agent and two specialist agents for billing and refunds with a conversation handed off",
+   "af": {
+    "kicker": "pattern 2",
+    "c": "teal",
+    "blocks": [
+     {
+      "kind": "topo",
+      "cue": 0,
+      "nodes": [
+       {
+        "id": "cu",
+        "label": "Customer",
+        "x": 500,
+        "y": 110,
+        "w": 330,
+        "c": "slate",
+        "icon": "user",
+        "cue": 0.3
+       },
+       {
+        "id": "tr",
+        "label": "Triage agent",
+        "sub": "routes the request",
+        "x": 500,
+        "y": 450,
+        "w": 420,
+        "c": "lead",
+        "icon": "route",
+        "cue": 0.42,
+        "hot": [
+         {
+          "cue": "triage",
+          "until": "transfers"
+         }
+        ]
+       },
+       {
+        "id": "bi",
+        "label": "Billing agent",
+        "sub": "charges · invoices",
+        "x": 255,
+        "y": 880,
+        "w": 400,
+        "c": "teal",
+        "icon": "receipt",
+        "cue": 0.54,
+        "hot": [
+         {
+          "cue": "transfers",
+          "until": "simple"
+         }
+        ]
+       },
+       {
+        "id": "rf",
+        "label": "Refund agent",
+        "sub": "refund policy",
+        "x": 745,
+        "y": 880,
+        "w": 400,
+        "c": "amber",
+        "icon": "rotate-ccw",
+        "cue": 0.66,
+        "dim": [
+         {
+          "cue": "transfers",
+          "until": "Only"
+         }
+        ]
+       }
+      ],
+      "edges": [
+       {
+        "id": "e0",
+        "a": "cu",
+        "b": "tr",
+        "cue": 0.7
+       },
+       {
+        "id": "e1",
+        "a": "tr",
+        "b": "bi",
+        "cue": 0.78,
+        "c": "teal",
+        "label": "handoff",
+        "hot": [
+         {
+          "cue": "transfers",
+          "until": "simple"
+         }
+        ]
+       },
+       {
+        "id": "e2",
+        "a": "tr",
+        "b": "rf",
+        "cue": 0.86,
+        "c": "amber",
+        "label": "handoff"
+       }
+      ],
+      "pulses": [
+       {
+        "edge": "e0",
+        "cue": "talks",
+        "label": "\"I was charged twice\"",
+        "c": "slate",
+        "dur": 1.6
+       },
+       {
+        "edge": "e1",
+        "cue": "transfers",
+        "label": "whole conversation",
+        "c": "teal",
+        "dur": 1.8
+       }
+      ],
+      "badges": [
+       {
+        "node": "tr",
+        "cue": "decides",
+        "until": "transfers",
+        "text": "in charge",
+        "c": "lead"
+       },
+       {
+        "node": "bi",
+        "cue": "whole",
+        "text": "in charge",
+        "c": "teal"
+       },
+       {
+        "node": "rf",
+        "cue": "Only",
+        "text": "idle",
+        "c": "slate"
+       }
+      ]
+     }
+    ],
+    "act": [
+     {
+      "cue": "triage",
+      "lane": 1,
+      "label": "triage",
+      "c": "lead",
+      "until": "transfers"
+     },
+     {
+      "cue": "transfers",
+      "lane": 2,
+      "label": "billing",
+      "c": "teal"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s08",
+   "role": "payoff",
+   "narration": {
+    "en": "In the OpenAI Agents SDK, that's a few lines. Define each specialist as an agent, list them in the triage agent's handoffs, and run it. The model itself decides when to transfer, and the final output comes from whichever agent finished the job."
+   },
+   "headline": {
+    "en": "Handoffs in *code*"
+   },
+   "render_subject": "python code editor with the OpenAI Agents SDK defining agents with handoffs and a terminal showing the result",
+   "af": {
+    "kicker": "openai agents sdk",
+    "c": "lead",
+    "blocks": [
+     {
+      "kind": "code",
+      "cue": 0.3,
+      "file": "triage.py",
+      "cps": 62,
+      "lines": [
+       "from agents import Agent, Runner",
+       "",
+       "billing = Agent(name=\"Billing agent\",",
+       "    instructions=\"Resolve charges and invoices.\")",
+       "refunds = Agent(name=\"Refund agent\",",
+       "    instructions=\"Process refunds under our policy.\")",
+       "",
+       "triage = Agent(name=\"Triage agent\",",
+       "    instructions=\"Route each customer to a specialist.\",",
+       "    handoffs=[billing, refunds])",
+       "",
+       "result = Runner.run_sync(triage, \"Charged twice in March?\")",
+       "print(result.last_agent.name)",
+       "print(result.final_output)"
+      ],
+      "lit": [
+       {
+        "lines": [
+         2,
+         3,
+         4,
+         5
+        ],
+        "cue": "Define",
+        "until": "list"
+       },
+       {
+        "lines": [
+         9
+        ],
+        "cue": "list",
+        "until": "run"
+       },
+       {
+        "lines": [
+         11
+        ],
+        "cue": "run",
+        "until": "final"
+       },
+       {
+        "lines": [
+         12,
+         13
+        ],
+        "cue": "final"
+       }
+      ],
+      "term": {
+       "cue": "model",
+       "cmd": "python triage.py",
+       "out": [
+        {
+         "cue": "transfer",
+         "text": "Billing agent",
+         "c": "hi"
+        },
+        {
+         "cue": "final",
+         "text": "I found two charges on your March invoice. The duplicate has been reversed."
+        }
+       ]
+      }
+     }
+    ],
+    "act": [
+     {
+      "cue": "run",
+      "lane": 1,
+      "label": "triage",
+      "c": "lead",
+      "until": "transfer"
+     },
+     {
+      "cue": "transfer",
+      "lane": 2,
+      "label": "billing",
+      "c": "teal"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s09",
+   "role": "payoff",
+   "narration": {
+    "en": "Pattern three is a loop. One agent drafts, a second agent critiques against clear criteria, and the draft goes back for another pass. It's great for code reviews and reports. Just cap the rounds, or two polite agents will happily revise forever."
+   },
+   "headline": {
+    "en": "Pattern 3: *critic loops*"
+   },
+   "render_subject": "diagram of a writer agent and a critic agent exchanging drafts and feedback in a loop with a round counter",
+   "af": {
+    "kicker": "pattern 3",
+    "c": "violet",
+    "blocks": [
+     {
+      "kind": "topo",
+      "cue": 0,
+      "nodes": [
+       {
+        "id": "wr",
+        "label": "Writer agent",
+        "sub": "drafts",
+        "x": 500,
+        "y": 170,
+        "w": 400,
+        "c": "violet",
+        "icon": "pen-line",
+        "cue": 0.3,
+        "hot": [
+         {
+          "cue": "drafts",
+          "until": "second"
+         },
+         {
+          "cue": "back",
+          "until": "great"
+         }
+        ]
+       },
+       {
+        "id": "cr",
+        "label": "Critic agent",
+        "sub": "checks criteria",
+        "x": 500,
+        "y": 720,
+        "w": 400,
+        "c": "amber",
+        "icon": "search-check",
+        "cue": 0.42,
+        "hot": [
+         {
+          "cue": "critiques",
+          "until": "back"
+         }
+        ]
+       },
+       {
+        "id": "cri",
+        "label": "Criteria",
+        "sub": "tests · style · facts",
+        "x": 500,
+        "y": 985,
+        "w": 380,
+        "c": "slate",
+        "icon": "list-checks",
+        "cue": 0.54
+       }
+      ],
+      "edges": [
+       {
+        "id": "d",
+        "a": "wr",
+        "b": "cr",
+        "cue": 0.7,
+        "bend": 520,
+        "c": "violet",
+        "label": "draft"
+       },
+       {
+        "id": "f",
+        "a": "cr",
+        "b": "wr",
+        "cue": 0.78,
+        "bend": 520,
+        "c": "amber",
+        "label": "feedback"
+       },
+       {
+        "id": "k",
+        "a": "cri",
+        "b": "cr",
+        "cue": 0.86,
+        "dash": true
+       }
+      ],
+      "pulses": [
+       {
+        "cue": "critiques",
+        "every": 1.3,
+        "edges": [
+         "d",
+         "f"
+        ],
+        "until": "cap",
+        "dur": 1.1
+       }
+      ],
+      "counters": [
+       {
+        "x": 500,
+        "y": 445,
+        "label": "ROUND",
+        "cue": 0.4,
+        "c": "violet",
+        "v0": "1",
+        "steps": [
+         {
+          "cue": "back",
+          "v": "2"
+         },
+         {
+          "cue": "great",
+          "v": "3"
+         },
+         {
+          "cue": "cap",
+          "v": "3 / 3 · stop"
+         }
+        ]
+       }
+      ],
+      "badges": [
+       {
+        "node": "wr",
+        "cue": "forever",
+        "text": "max 3 rounds",
+        "c": "red"
+       }
+      ]
+     }
+    ],
+    "act": [
+     {
+      "cue": "drafts",
+      "lane": 1,
+      "label": "writer",
+      "c": "violet",
+      "until": "second"
+     },
+     {
+      "cue": "second",
+      "lane": 2,
+      "label": "critic",
+      "c": "amber",
+      "until": "back"
+     },
+     {
+      "cue": "back",
+      "lane": 1,
+      "label": "writer",
+      "c": "violet",
+      "until": "great"
+     },
+     {
+      "cue": "great",
+      "lane": 2,
+      "label": "critic",
+      "c": "amber",
+      "until": "cap"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s10",
+   "role": "payoff",
+   "narration": {
+    "en": "Pattern four puts several agents in one shared conversation, with a manager choosing who speaks next. It's flexible, and good for brainstorming or debate. It's also the easiest to lose control of: every agent reads everything, so costs climb with every turn."
+   },
+   "headline": {
+    "en": "Pattern 4: *group chat*"
+   },
+   "render_subject": "diagram of a manager agent in the center choosing which of four agents speaks next in a shared group chat",
+   "af": {
+    "kicker": "pattern 4",
+    "c": "sky",
+    "blocks": [
+     {
+      "kind": "topo",
+      "cue": 0,
+      "nodes": [
+       {
+        "id": "m",
+        "label": "Manager",
+        "sub": "picks next speaker",
+        "x": 500,
+        "y": 640,
+        "w": 380,
+        "c": "lead",
+        "icon": "users",
+        "cue": 0.3
+       },
+       {
+        "id": "p",
+        "label": "Planner",
+        "x": 500,
+        "y": 120,
+        "w": 290,
+        "c": "teal",
+        "icon": "map",
+        "cue": 0.42,
+        "hot": [
+         {
+          "cue": "speaks",
+          "until": "flexible"
+         }
+        ]
+       },
+       {
+        "id": "r",
+        "label": "Researcher",
+        "x": 800,
+        "y": 380,
+        "w": 330,
+        "c": "sky",
+        "icon": "search",
+        "cue": 0.54,
+        "hot": [
+         {
+          "cue": "flexible",
+          "until": "brainstorming"
+         }
+        ]
+       },
+       {
+        "id": "c",
+        "label": "Coder",
+        "x": 800,
+        "y": 960,
+        "w": 290,
+        "c": "amber",
+        "icon": "code",
+        "cue": 0.66,
+        "hot": [
+         {
+          "cue": "brainstorming",
+          "until": "debate"
+         }
+        ]
+       },
+       {
+        "id": "v",
+        "label": "Reviewer",
+        "x": 200,
+        "y": 960,
+        "w": 320,
+        "c": "rose",
+        "icon": "eye",
+        "cue": 0.78,
+        "hot": [
+         {
+          "cue": "debate",
+          "until": "easiest"
+         }
+        ]
+       }
+      ],
+      "edges": [
+       {
+        "id": "ep",
+        "a": "m",
+        "b": "p",
+        "cue": 0.7
+       },
+       {
+        "id": "er",
+        "a": "m",
+        "b": "r",
+        "cue": 0.78
+       },
+       {
+        "id": "ec",
+        "a": "m",
+        "b": "c",
+        "cue": 0.86
+       },
+       {
+        "id": "ev",
+        "a": "m",
+        "b": "v",
+        "cue": 0.94
+       }
+      ],
+      "pulses": [
+       {
+        "cue": "shared",
+        "every": 0.45,
+        "edges": [
+         "ep",
+         "er",
+         "ec",
+         "ev"
+        ],
+        "alt": true,
+        "until": "turn",
+        "dur": 0.8
+       }
+      ],
+      "counters": [
+       {
+        "x": 200,
+        "y": 380,
+        "label": "TOKENS / TURN",
+        "cue": 0.4,
+        "c": "red",
+        "fs": 50,
+        "v0": "2k",
+        "steps": [
+         {
+          "cue": "flexible",
+          "v": "6k"
+         },
+         {
+          "cue": "easiest",
+          "v": "14k"
+         },
+         {
+          "cue": "reads",
+          "v": "22k"
+         },
+         {
+          "cue": "climbs",
+          "v": "31k"
+         }
+        ]
+       }
+      ],
+      "badges": [
+       {
+        "node": "m",
+        "cue": "lose",
+        "text": "hard to control",
+        "c": "red"
+       }
+      ]
+     }
+    ],
+    "act": [
+     {
+      "cue": "speaks",
+      "lane": 1,
+      "label": "planner",
+      "c": "teal",
+      "until": "flexible"
+     },
+     {
+      "cue": "flexible",
+      "lane": 2,
+      "label": "researcher",
+      "c": "sky",
+      "until": "brainstorming"
+     },
+     {
+      "cue": "brainstorming",
+      "lane": 3,
+      "label": "coder",
+      "c": "amber",
+      "until": "debate"
+     },
+     {
+      "cue": "debate",
+      "lane": 4,
+      "label": "reviewer",
+      "c": "rose",
+      "until": "easiest"
+     },
+     {
+      "cue": "easiest",
+      "lane": 1,
+      "label": "planner",
+      "c": "teal"
+     },
+     {
+      "cue": "every",
+      "lane": 2,
+      "label": "researcher",
+      "c": "sky"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s11",
+   "role": "warning",
+   "narration": {
+    "en": "Now the hard part. A 2025 study of multi-agent systems, built on seven popular frameworks, cataloged fourteen distinct ways they fail, in three groups: poor system design, agents that misalign with each other, and weak verification of the final answer."
+   },
+   "headline": {
+    "en": "Where it *breaks*"
+   },
+   "render_subject": "three cards listing fourteen failure modes of multi-agent LLM systems grouped into system design, inter-agent misalignment and task verification",
+   "af": {
+    "kicker": "failure modes",
+    "c": "red",
+    "blocks": [
+     {
+      "kind": "groups",
+      "cue": 0,
+      "groups": [
+       {
+        "cue": 0.3,
+        "hot": [
+         {
+          "cue": "poor",
+          "until": "misalign"
+         }
+        ],
+        "title": "System design",
+        "count": "5 modes",
+        "c": "amber",
+        "icon": "drafting-compass",
+        "items": [
+         "disobey task spec",
+         "disobey role spec",
+         "step repetition",
+         "loss of history",
+         "no stop condition"
+        ]
+       },
+       {
+        "cue": 0.65,
+        "hot": [
+         {
+          "cue": "misalign",
+          "until": "verification"
+         }
+        ],
+        "title": "Inter-agent misalignment",
+        "count": "6 modes",
+        "c": "rose",
+        "icon": "git-merge",
+        "items": [
+         "conversation reset",
+         "no clarifying question",
+         "task derailment",
+         "withheld information",
+         "ignored peer input",
+         "says one thing, does another"
+        ]
+       },
+       {
+        "cue": 1.0,
+        "hot": [
+         {
+          "cue": "verification"
+         }
+        ],
+        "title": "Task verification",
+        "count": "3 modes",
+        "c": "violet",
+        "icon": "shield-alert",
+        "items": [
+         "premature termination",
+         "no or incomplete check",
+         "incorrect check"
+        ]
+       }
+      ]
+     }
+    ],
+    "act": [
+     {
+      "cue": 0,
+      "lane": 0,
+      "label": "failure analysis",
+      "c": "red"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s12",
+   "role": "warning",
+   "narration": {
+    "en": "The most common trap is hidden assumptions. Back in our research team, one worker quotes prices per month, another per million queries, and a third assumes you host it yourself. Each answer is correct on its own. Merged together, the comparison is nonsense. Every action carries a decision the other agents never saw."
+   },
+   "headline": {
+    "en": "*Conflicting* decisions"
+   },
+   "render_subject": "three worker agent result cards with mismatched pricing units merged into a comparison table stamped units don't match",
+   "af": {
+    "kicker": "hidden assumptions",
+    "c": "red",
+    "blocks": [
+     {
+      "kind": "chips",
+      "cue": 0.2,
+      "y": 0,
+      "h": 260,
+      "items": [
+       {
+        "cue": "month",
+        "title": "Pinecone worker",
+        "k": "price basis",
+        "text": "$ per month",
+        "c": "teal",
+        "bad": "nonsense"
+       },
+       {
+        "cue": "million",
+        "title": "Qdrant worker",
+        "k": "price basis",
+        "text": "$ per 1M queries",
+        "c": "rose",
+        "bad": "nonsense"
+       },
+       {
+        "cue": "host",
+        "title": "Milvus worker",
+        "k": "deployment",
+        "text": "self-hosted",
+        "c": "sky",
+        "bad": "nonsense"
+       }
+      ]
+     },
+     {
+      "kind": "table",
+      "cue": 0.6,
+      "y": 290,
+      "h": 420,
+      "head": [
+       "database",
+       "price",
+       "basis"
+      ],
+      "rows": [
+       {
+        "cue": "month",
+        "cells": [
+         "Pinecone",
+         "$X",
+         "per month"
+        ],
+        "bad": [
+         2
+        ],
+        "badCue": "nonsense"
+       },
+       {
+        "cue": "million",
+        "cells": [
+         "Qdrant",
+         "$Y",
+         "per 1M queries"
+        ],
+        "bad": [
+         2
+        ],
+        "badCue": "nonsense"
+       },
+       {
+        "cue": "host",
+        "cells": [
+         "Milvus",
+         "$0 + servers",
+         "self-hosted"
+        ],
+        "bad": [
+         1,
+         2
+        ],
+        "badCue": "nonsense"
+       }
+      ],
+      "stamp": {
+       "cue": "nonsense",
+       "text": "UNITS DON'T MATCH"
+      }
+     },
+     {
+      "kind": "list",
+      "cue": "Every",
+      "y": 860,
+      "h": 190,
+      "items": [
+       {
+        "cue": "Every",
+        "icon": "eye-off",
+        "text": "Every action carries a hidden decision",
+        "sub": "share full context, or fix the format up front",
+        "c": "red",
+        "fs": 30
+       }
+      ]
+     }
+    ],
+    "act": [
+     {
+      "cue": "month",
+      "lane": 1,
+      "label": "pinecone",
+      "c": "teal",
+      "until": "Merged"
+     },
+     {
+      "cue": "million",
+      "lane": 3,
+      "label": "qdrant",
+      "c": "rose",
+      "until": "Merged"
+     },
+     {
+      "cue": "host",
+      "lane": 4,
+      "label": "milvus",
+      "c": "sky",
+      "until": "Merged"
+     },
+     {
+      "cue": "Merged",
+      "lane": 0,
+      "label": "lead · merge ✗",
+      "c": "red"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s13",
+   "role": "payoff",
+   "narration": {
+    "en": "So, a few rules. Scale effort to the task: one agent for a simple lookup, a few for a comparison, ten or more only for deep research. Write every brief like a ticket. Have workers save results to files, and pass back references. Set turn and budget limits. And trace every step."
+   },
+   "headline": {
+    "en": "Design *rules*"
+   },
+   "render_subject": "checklist of five design rules for multi-agent systems with icons",
+   "af": {
+    "kicker": "how to build it",
+    "c": "green",
+    "blocks": [
+     {
+      "kind": "list",
+      "cue": 0,
+      "gap": 16,
+      "pre": true,
+      "fill": true,
+      "items": [
+       {
+        "cue": "Scale",
+        "icon": "gauge",
+        "text": "Scale effort to the task",
+        "sub": "1 agent: lookup · 2–4: compare · 10+: deep research",
+        "c": "lead",
+        "fs": 31
+       },
+       {
+        "cue": "Write",
+        "icon": "ticket",
+        "text": "Write every brief like a ticket",
+        "sub": "objective · sources · output format · when to stop",
+        "c": "teal",
+        "fs": 31
+       },
+       {
+        "cue": "save",
+        "icon": "folder-open",
+        "text": "Pass references, not copies",
+        "sub": "workers write files, return the path",
+        "c": "amber",
+        "fs": 31
+       },
+       {
+        "cue": "Set",
+        "icon": "timer",
+        "text": "Cap turns and budget",
+        "sub": "max rounds · token limit · timeout",
+        "c": "rose",
+        "fs": 31
+       },
+       {
+        "cue": "trace",
+        "icon": "activity",
+        "text": "Trace every step",
+        "sub": "you can't fix what you can't see",
+        "c": "violet",
+        "fs": 31
+       }
+      ]
+     }
+    ],
+    "act": [
+     {
+      "cue": "Scale",
+      "lane": 0,
+      "label": "lead · plan",
+      "c": "lead"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s14",
+   "role": "warning",
+   "narration": {
+    "en": "And sometimes, the best multi-agent system is one agent. Most coding tasks are tightly coupled: every edit depends on the last one. Split them up, and the pieces stop fitting. If the work can't run in parallel, keep one agent and give it great context."
+   },
+   "headline": {
+    "en": "When *not* to"
+   },
+   "render_subject": "two cards comparing good fit tasks for multi-agent systems versus poor fit tasks like coding",
+   "af": {
+    "kicker": "know the limits",
+    "c": "amber",
+    "blocks": [
+     {
+      "kind": "split",
+      "cue": 0,
+      "y": 20,
+      "h": 1040,
+      "pre": true,
+      "left": {
+       "cue": 0.4,
+       "title": "Good fit",
+       "c": "green",
+       "icon": "circle-check",
+       "items": [
+        {
+         "cue": "parallel",
+         "text": "Broad research"
+        },
+        {
+         "cue": "keep",
+         "text": "Independent subtasks"
+        },
+        {
+         "cue": "great",
+         "text": "Too much for one context"
+        }
+       ]
+      },
+      "right": {
+       "cue": 0.8,
+       "title": "Poor fit",
+       "c": "red",
+       "icon": "circle-x",
+       "items": [
+        {
+         "cue": "coding",
+         "text": "Most coding tasks"
+        },
+        {
+         "cue": "coupled",
+         "text": "Tightly coupled steps"
+        },
+        {
+         "cue": "Split",
+         "text": "Pieces that must fit"
+        }
+       ]
+      }
+     }
+    ],
+    "act": [
+     {
+      "cue": 0,
+      "lane": 0,
+      "label": "one agent",
+      "c": "lead"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s15",
+   "role": "cta",
+   "narration": {
+    "en": "Multi-agent systems are a way to spend more compute on hard, parallel problems, with a clean context for every worker. Start with one agent, add a team only when you can measure that it helps, and design the handoffs as carefully as the agents. Next up: how to see inside all of this, with observability."
+   },
+   "headline": {
+    "en": "*Team*, not crowd"
+   },
+   "render_subject": "lead AI agent pane with a completed plan and five finished worker panes, final report ready",
+   "af": {
+    "kicker": "recap",
+    "c": "lead",
+    "blocks": [
+     {
+      "kind": "floor",
+      "cue": 0,
+      "leadH": 360,
+      "lead": {
+       "id": "lead",
+       "name": "Lead agent",
+       "model": "large model · plans and merges",
+       "c": "lead",
+       "icon": "crown",
+       "max": 200000,
+       "ctx": [
+        {
+         "cue": 0,
+         "v": 0.1
+        }
+       ],
+       "status": [
+        {
+         "cue": 0,
+         "s": "merging"
+        },
+        {
+         "cue": "measure",
+         "s": "done"
+        }
+       ],
+       "plan": [
+        {
+         "text": "Split by database",
+         "cue": 0,
+         "done": 0
+        },
+        {
+         "text": "Brief each worker",
+         "cue": 0,
+         "done": 0
+        },
+        {
+         "text": "Merge into one table",
+         "cue": 0,
+         "done": "Start"
+        },
+        {
+         "text": "Check sources",
+         "cue": 0,
+         "done": "measure"
+        }
+       ],
+       "inboxTitle": "INBOX · SUMMARIES",
+       "inbox": [
+        {
+         "cue": 0,
+         "text": "pinecone.json · 1.2k",
+         "c": "teal"
+        },
+        {
+         "cue": 0,
+         "text": "weaviate.json · 1.2k",
+         "c": "amber"
+        },
+        {
+         "cue": 0,
+         "text": "qdrant.json · 1.2k",
+         "c": "rose"
+        },
+        {
+         "cue": 0,
+         "text": "milvus.json · 1.2k",
+         "c": "sky"
+        },
+        {
+         "cue": 0,
+         "text": "pgvector.json · 1.2k",
+         "c": "violet"
+        }
+       ],
+       "flags": [
+        {
+         "cue": "handoffs",
+         "text": "✓ report ready",
+         "c": "green"
+        }
+       ]
+      },
+      "workers": [
+       {
+        "id": "w1",
+        "name": "Pinecone",
+        "model": "",
+        "c": "teal",
+        "icon": "search",
+        "cue": "Multi",
+        "max": 200000,
+        "lines": [
+         {
+          "cue": 0,
+          "k": "out",
+          "text": "summary.json · 1.2k tokens"
+         }
+        ],
+        "ctx": [
+         {
+          "cue": 0,
+          "v": 0.2
+         }
+        ],
+        "status": [
+         {
+          "cue": 0,
+          "s": "done"
+         }
+        ],
+        "flags": []
+       },
+       {
+        "id": "w2",
+        "name": "Weaviate",
+        "model": "",
+        "c": "amber",
+        "icon": "search",
+        "cue": "way",
+        "max": 200000,
+        "lines": [
+         {
+          "cue": 0,
+          "k": "out",
+          "text": "summary.json · 1.2k tokens"
+         }
+        ],
+        "ctx": [
+         {
+          "cue": 0,
+          "v": 0.2
+         }
+        ],
+        "status": [
+         {
+          "cue": 0,
+          "s": "done"
+         }
+        ],
+        "flags": []
+       },
+       {
+        "id": "w3",
+        "name": "Qdrant",
+        "model": "",
+        "c": "rose",
+        "icon": "search",
+        "cue": "spend",
+        "max": 200000,
+        "lines": [
+         {
+          "cue": 0,
+          "k": "out",
+          "text": "summary.json · 1.2k tokens"
+         }
+        ],
+        "ctx": [
+         {
+          "cue": 0,
+          "v": 0.2
+         }
+        ],
+        "status": [
+         {
+          "cue": 0,
+          "s": "done"
+         }
+        ],
+        "flags": []
+       },
+       {
+        "id": "w4",
+        "name": "Milvus",
+        "model": "",
+        "c": "sky",
+        "icon": "search",
+        "cue": "compute",
+        "max": 200000,
+        "lines": [
+         {
+          "cue": 0,
+          "k": "out",
+          "text": "summary.json · 1.2k tokens"
+         }
+        ],
+        "ctx": [
+         {
+          "cue": 0,
+          "v": 0.2
+         }
+        ],
+        "status": [
+         {
+          "cue": 0,
+          "s": "done"
+         }
+        ],
+        "flags": []
+       },
+       {
+        "id": "w5",
+        "name": "pgvector",
+        "model": "",
+        "c": "violet",
+        "icon": "search",
+        "cue": "hard",
+        "max": 200000,
+        "lines": [
+         {
+          "cue": 0,
+          "k": "out",
+          "text": "summary.json · 1.2k tokens"
+         }
+        ],
+        "ctx": [
+         {
+          "cue": 0,
+          "v": 0.2
+         }
+        ],
+        "status": [
+         {
+          "cue": 0,
+          "s": "done"
+         }
+        ],
+        "flags": []
+       }
+      ]
+     }
+    ],
+    "meter": [
+     {
+      "cue": "measure",
+      "agents": 0,
+      "tokens": 1940000,
+      "cost": 6.31,
+      "d": 1.5
+     }
+    ],
+    "act": [
+     {
+      "cue": 0,
+      "lane": 0,
+      "label": "lead · final report",
+      "c": "green",
+      "until": "measure"
+     }
+    ]
+   }
+  }
+ ]
+}

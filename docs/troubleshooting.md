@@ -32,7 +32,7 @@ Start with `python3 video.py doctor` (Windows: `py video.py doctor`): it shows w
 
 ## ElevenLabs
 
-See the table in [voice-configuration.md](voice-configuration.md#troubleshooting). The most common ones:
+See the table in [voices.md](voices.md). The most common ones:
 `401` (key wrong or lacking Text to Speech permission), `voice_not_found` (add the voice to My Voices),
 `quota_exceeded` (out of credits).
 

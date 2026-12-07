@@ -1,4 +1,232 @@
 {
- "videos": [],
+ "videos": [
+  {
+   "id": "kpmg-net-zero",
+   "date": "2026-12-06 21:11",
+   "topic": "a firm's net-zero carbon commitment and ESG Impact Plan in the United States",
+   "title": "Our path to net zero",
+   "niche": "general",
+   "lang": "en",
+   "style": "real-footage",
+   "engine": "remotion",
+   "mode": "fast",
+   "hook": "As a firm, we’re driven by our purpose – to reduce our impact on the environment and to build a sustainable future for all. Today, KPMG is even more determined to inspire confidence, empower change and make a positive impact on the world.",
+   "hook_pattern": null,
+   "hook_score": "first line ~8.6s, hook score 42.1 (bar 79), 0 candidates | only 0 distinct hook candidates (need 4+); the video does not open with the top-ranked hook; hook score 42.1 < 79; first line ~8.6s (> 3.6 s)",
+   "qc_pass": false,
+   "qc_failed_first": [
+    "balance"
+   ],
+   "fixes": [],
+   "script_rewrites": 0,
+   "voice_regenerated": 0,
+   "balance": "empty zones: ['top']; median dead bands/frame 1.0",
+   "doc_fallbacks": [],
+   "elapsed_s": 171.2,
+   "duration_s": 46.5,
+   "music_mood": "modern",
+   "known_issue_fails": [
+    "frame-fill",
+    "weak-hook"
+   ],
+   "visual_review_issues": []
+  },
+  {
+   "id": "bench-kpmg",
+   "date": "2026-12-06 21:28",
+   "topic": "a firm's net-zero carbon commitment and ESG Impact Plan in the United States",
+   "title": "Our path to net zero",
+   "niche": "general",
+   "lang": "en",
+   "style": "real-footage",
+   "engine": "remotion",
+   "mode": "fast",
+   "hook": "As a firm, we’re driven by our purpose – to reduce our impact on the environment and to build a sustainable future for all. Today, KPMG is even more determined to inspire confidence, empower change and make a positive impact on the world.",
+   "hook_pattern": null,
+   "hook_score": "first line ~8.6s, hook score 42.1 (bar 79), 0 candidates | only 0 distinct hook candidates (need 4+); the video does not open with the top-ranked hook; hook score 42.1 < 79; first line ~8.6s (> 3.6 s)",
+   "qc_pass": false,
+   "qc_failed_first": [
+    "balance"
+   ],
+   "fixes": [],
+   "script_rewrites": 0,
+   "voice_regenerated": 0,
+   "balance": "empty zones: ['top']; median dead bands/frame 1.0",
+   "doc_fallbacks": [],
+   "elapsed_s": 64.6,
+   "duration_s": 46.5,
+   "music_mood": "modern",
+   "known_issue_fails": [
+    "frame-fill",
+    "weak-hook"
+   ],
+   "visual_review_issues": []
+  },
+  {
+   "id": "bench-fast-4k",
+   "date": "2026-12-06 21:32",
+   "topic": "a firm's net-zero carbon commitment and ESG Impact Plan in the United States",
+   "title": "Our path to net zero",
+   "niche": "general",
+   "lang": "en",
+   "style": "real-footage",
+   "engine": "remotion",
+   "mode": "fast",
+   "hook": "As a firm, we’re driven by our purpose – to reduce our impact on the environment and to build a sustainable future for all. Today, KPMG is even more determined to inspire confidence, empower change and make a positive impact on the world.",
+   "hook_pattern": null,
+   "hook_score": "first line ~8.6s, hook score 42.1 (bar 79), 0 candidates | only 0 distinct hook candidates (need 4+); the video does not open with the top-ranked hook; hook score 42.1 < 79; first line ~8.6s (> 3.6 s)",
+   "qc_pass": false,
+   "qc_failed_first": [
+    "balance"
+   ],
+   "fixes": [],
+   "script_rewrites": 0,
+   "voice_regenerated": 0,
+   "balance": "empty zones: ['top']; median dead bands/frame 1.0",
+   "doc_fallbacks": [],
+   "elapsed_s": 165.5,
+   "duration_s": 46.5,
+   "music_mood": "modern",
+   "known_issue_fails": [
+    "frame-fill",
+    "weak-hook"
+   ],
+   "visual_review_issues": []
+  },
+  {
+   "id": "bench-max",
+   "date": "2026-12-06 21:43",
+   "topic": "a firm's net-zero carbon commitment and ESG Impact Plan in the United States",
+   "title": "Our path to net zero",
+   "niche": "general",
+   "lang": "en",
+   "style": "real-footage",
+   "engine": "remotion",
+   "mode": "max",
+   "hook": "As a firm, we’re driven by our purpose – to reduce our impact on the environment and to build a sustainable future for all. Today, KPMG is even more determined to inspire confidence, empower change and make a positive impact on the world.",
+   "hook_pattern": null,
+   "hook_score": "first line ~8.6s, hook score 42.1 (bar 79), 0 candidates | only 0 distinct hook candidates (need 4+); the video does not open with the top-ranked hook; hook score 42.1 < 79; first line ~8.6s (> 3.6 s)",
+   "qc_pass": false,
+   "qc_failed_first": [
+    "balance"
+   ],
+   "fixes": [
+    {
+     "round": 1,
+     "failed": [
+      "balance"
+     ],
+     "actions": [
+      "re-render (no targeted fix available) to rule out a transient render glitch"
+     ]
+    }
+   ],
+   "script_rewrites": 0,
+   "voice_regenerated": 0,
+   "balance": "empty zones: ['top']; median dead bands/frame 1.0",
+   "doc_fallbacks": [],
+   "elapsed_s": 237.5,
+   "duration_s": 46.5,
+   "music_mood": "modern",
+   "known_issue_fails": [
+    "frame-fill",
+    "weak-hook"
+   ],
+   "visual_review_issues": []
+  },
+  {
+   "id": "mcp-a2a",
+   "date": "2026-12-07 02:08",
+   "topic": "MCP and A2A: how AI agents connect to tools and to each other",
+   "title": "MCP vs A2A",
+   "niche": "tech",
+   "lang": "en",
+   "style": "protocol-map",
+   "engine": "remotion",
+   "mode": "max",
+   "hook": "You type one sentence. Book me a trip to the AI summit in San Francisco next month, under two thousand dollars. In the next ten seconds, your agent will check a calendar, search an airline, file an expense, and negotiate with a hotel's own AI agent, at a completely different company. Two open protocols make that possible: MCP, and A2A.",
+   "hook_pattern": null,
+   "hook_score": "first line ~1.4s, hook score 73.6 (bar 79), 0 candidates | only 0 distinct hook candidates (need 4+); the video does not open with the top-ranked hook; hook score 73.6 < 79",
+   "qc_pass": true,
+   "qc_failed_first": [],
+   "fixes": [],
+   "script_rewrites": 0,
+   "voice_regenerated": 0,
+   "balance": "empty zones: none; median dead bands/frame 0.0",
+   "doc_fallbacks": [],
+   "elapsed_s": 779.4,
+   "duration_s": 347.9,
+   "music_mood": "tech",
+   "known_issue_fails": [
+    "english-purity",
+    "weak-hook"
+   ],
+   "visual_review_issues": []
+  },
+  {
+   "id": "rag-fundamentals",
+   "date": "2026-12-07 02:19",
+   "topic": "Retrieval-Augmented Generation fundamentals for software engineers",
+   "title": "RAG Fundamentals",
+   "niche": "history",
+   "lang": "en",
+   "style": "dev-screen",
+   "engine": "remotion",
+   "mode": "max",
+   "hook": "Ask a language model about your company's refund policy, and it answers instantly, and confidently. It is also wrong, because it has never seen your documents. Retrieval-Augmented Generation fixes exactly that. Let's build one, step by step, in Python.",
+   "hook_pattern": null,
+   "hook_score": "first line ~5.4s, hook score 50.4 (bar 79), 0 candidates | only 0 distinct hook candidates (need 4+); the video does not open with the top-ranked hook; hook score 50.4 < 79; first line ~5.4s (> 3.6 s)",
+   "qc_pass": false,
+   "qc_failed_first": [
+    "text-layout"
+   ],
+   "fixes": [],
+   "script_rewrites": 0,
+   "voice_regenerated": 0,
+   "balance": "empty zones: none; median dead bands/frame 1.0",
+   "doc_fallbacks": [],
+   "elapsed_s": 458.9,
+   "duration_s": 295.96,
+   "music_mood": "modern",
+   "known_issue_fails": [
+    "caption-overlap",
+    "english-purity",
+    "weak-hook",
+    "mixed-style-bleed",
+    "mixed-caption-zone",
+    "prop-text-under-caption"
+   ],
+   "visual_review_issues": []
+  },
+  {
+   "id": "multi-agent-systems",
+   "date": "2026-12-07 16:05",
+   "topic": "Multi-agent AI systems: orchestrator-workers, handoffs, critic loops, group chat, failure modes and design rules",
+   "title": "Multi-Agent Systems",
+   "niche": "tech",
+   "lang": "en",
+   "style": "agent-floor",
+   "engine": "remotion",
+   "mode": "max",
+   "hook": "Give one AI agent a big job: compare the top five vector databases on price, speed, and licensing, by tomorrow. It searches, reads, takes notes, and searches again. Forty minutes in, its context window is packed, the early findings have faded, and the answers start to drift. So the obvious move is to hire a team.",
+   "hook_pattern": null,
+   "hook_score": "first line ~7.1s, hook score 50.6 (bar 79), 0 candidates | only 0 distinct hook candidates (need 4+); the video does not open with the top-ranked hook; hook score 50.6 < 79; first line ~7.1s (> 3.6 s)",
+   "qc_pass": true,
+   "qc_failed_first": [],
+   "fixes": [],
+   "script_rewrites": 0,
+   "voice_regenerated": 0,
+   "balance": "empty zones: none; median dead bands/frame 1.0",
+   "doc_fallbacks": [],
+   "elapsed_s": 4101.6,
+   "duration_s": 305.96,
+   "music_mood": "tech",
+   "known_issue_fails": [
+    "english-purity",
+    "weak-hook"
+   ],
+   "visual_review_issues": []
+  }
+ ],
  "feedback": []
 }

@@ -16,8 +16,10 @@ Commands
   samples [STYLE ...]            re-render the style previews in samples/styles/ (uses credits once)
   styles-doc                     regenerate docs/styles.md from styles/styles.json
 
-Options for `script` and `make`: --lang en|hi|hl (default en) · --mode fast|max|cinematic (default max)
+Options for `script` and `make`: --lang en|hi|hl (default en) · --mode preview|fast|max|cinematic (default max)
+  · --resolution 1080|4k (default 1080)
   · --name NAME · --out DIR · --voice KEY (script only; a key from `video.py voices list`)
+  · --brand / --no-brand: company logo on this video or not (config/brand.json; asked if not given)
 Videos are written to output/<name>/final/<name>.mp4. See README.md.
 """
 import json
@@ -69,13 +71,38 @@ def styles_cmd(argv):
     return 0
 
 
+
+def brand_choice(a) -> list:
+    """The company logo is a per-video choice (config/brand.json "default": ask | on | off). --brand / --no-brand answer it;
+    otherwise ask in a terminal. Without a terminal (Claude Code, scripts) and with "ask", stop instead of guessing."""
+    if getattr(a, "brand", False):
+        return ["--brand"]
+    if getattr(a, "no_brand", False):
+        return ["--no-brand"]
+    f = ROOT / "config" / "brand.json"
+    b = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    d = b.get("default", "off")
+    if not b or d == "off":
+        return ["--no-brand"]
+    if d == "on":
+        return ["--brand"]
+    if sys.stdin.isatty():
+        ans = input(f"Add the {b.get('name', 'company')} logo to this video? [y/n] ").strip().lower()
+        return ["--brand"] if ans.startswith("y") else ["--no-brand"]
+    sys.exit(f"Logo choice needed: add --brand to put the {b.get('name', 'company')} logo on this video, or --no-brand to leave it off "
+             "(config/brand.json \"default\": \"on\" / \"off\" stops this question).")
+
+
 def script_cmd(argv):
     import argparse
     ap = argparse.ArgumentParser(prog="video.py script")
     ap.add_argument("file"); ap.add_argument("--title", required=True); ap.add_argument("--style", default=json.loads((ROOT / "styles" / "styles.json").read_text(encoding="utf-8"))["default"])
-    ap.add_argument("--lang", default="en", choices=["en", "hi", "hl"]); ap.add_argument("--mode", default="max", choices=["fast", "max", "cinematic"])
+    ap.add_argument("--lang", default="en", choices=["en", "hi", "hl"]); ap.add_argument("--mode", default="max", choices=["preview", "fast", "max", "cinematic"])
+    ap.add_argument("--resolution", default="1080", choices=["1080", "4k"])
     ap.add_argument("--name"); ap.add_argument("--out"); ap.add_argument("--voice")
+    ap.add_argument("--brand", action="store_true"); ap.add_argument("--no-brand", action="store_true")
     a = ap.parse_args(argv)
+    logo = brand_choice(a)
     name = a.name or slug(a.title)
     out = Path(a.out) if a.out else ROOT / "output" / name
     out.mkdir(parents=True, exist_ok=True)
@@ -87,20 +114,27 @@ def script_cmd(argv):
         sb.write_text(json.dumps(b, ensure_ascii=False, indent=1), encoding="utf-8")
     # your own words are used as written: the hook / wording gates are advisory for own scripts
     return run(["pipeline/make_video.py", "--storyboard", sb, "--style", a.style, "--lang", a.lang, "--mode", a.mode,
-                "--out", out, "--name", name, "--allow-lint-fail"])
+                "--out", out, "--name", name, "--resolution", a.resolution, "--allow-lint-fail", *logo])
 
 
 def make_cmd(argv):
     import argparse
     ap = argparse.ArgumentParser(prog="video.py make")
     ap.add_argument("storyboard"); ap.add_argument("--style", required=True)
-    ap.add_argument("--lang", default="en", choices=["en", "hi", "hl"]); ap.add_argument("--mode", default="max", choices=["fast", "max", "cinematic"])
+    ap.add_argument("--lang", default="en", choices=["en", "hi", "hl"]); ap.add_argument("--mode", default="max", choices=["preview", "fast", "max", "cinematic"])
+    ap.add_argument("--resolution", default="1080", choices=["1080", "4k"])
     ap.add_argument("--name"); ap.add_argument("--out"); ap.add_argument("--allow-lint-fail", action="store_true")
+    ap.add_argument("--brand", action="store_true"); ap.add_argument("--no-brand", action="store_true")
     a = ap.parse_args(argv)
-    args = ["pipeline/make_video.py", "--storyboard", a.storyboard, "--style", a.style, "--lang", a.lang, "--mode", a.mode]
+    logo = brand_choice(a)
+    args = ["pipeline/make_video.py", "--storyboard", a.storyboard, "--style", a.style, "--lang", a.lang, "--mode", a.mode, "--resolution", a.resolution]
     args += ["--name", a.name] if a.name else []
-    args += ["--out", a.out] if a.out else []
+    out = a.out
+    if not out and (ROOT / "examples") in Path(a.storyboard).resolve().parents:
+        out = str(ROOT / "output" / (a.name or Path(a.storyboard).stem))      # keep renders of the bundled examples out of examples/
+    args += ["--out", out] if out else []
     args += ["--allow-lint-fail"] if a.allow_lint_fail else []
+    args += logo
     return run(args)
 
 

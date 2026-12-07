@@ -67,8 +67,10 @@ If `--style` was given, use it. Otherwise pick one of the four engines and state
 - Run `.venv/bin/python pipeline/humanize.py output/<slug>/storyboard.json --lang <en|hi>` and rewrite until it passes. Fix the warnings too.
 
 ## 4–8. Produce (one command, runs everything plus QC and auto-fix)
+The Dexity logo goes on by default (config/brand.json `default: on`); pass `--no-brand` only if the user says the video
+is for their own use.
 ```bash
-python3 video.py make output/<slug>/storyboard.json --style <style> --lang <en|hi|hl> --mode <fast|max|cinematic> --name <slug>
+python3 video.py make output/<slug>/storyboard.json --style <style> --lang <en|hi|hl> --mode <fast|max|cinematic> --name <slug> [--no-brand]
 ```
 Run it in the background (a 120 s video takes about 15–25 minutes) and wait for the notification. The command:
 - voices the script with ElevenLabs (the final voice in `config/voices.json`, or the storyboard's `hosts`; needs `ELEVENLABS_API_KEY` in `.env`): one take per scene, used exactly as ElevenLabs delivers it (no speed, pause, pitch or EQ change). Every take is Whisper-checked and a misheard scene is requested again

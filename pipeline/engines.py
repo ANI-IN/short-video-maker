@@ -46,6 +46,23 @@ def load_registry() -> dict:
     return json.loads((STYLES / "styles.json").read_text())
 
 
+def profiles() -> dict:
+    return json.loads((ROOT / "config" / "render_profiles.json").read_text(encoding="utf-8"))
+
+
+def remotion_concurrency(scale: float = 1.0) -> int:
+    """Remotion browser tabs. REMOTION_CONCURRENCY wins; otherwise from the machine: about half the cores (leaves the
+    rest for ffmpeg, the frame server and the desktop) and ~2 GB of RAM per tab beyond a 4 GB reserve, at most 10.
+    Measured on an M5 Pro / 24 GB: 1 tab 80 s, 4 tabs 25 s, 8 tabs 19 s (x264) / 16 s (VideoToolbox), 12 tabs 14 s at
+    7 GB peak - 8 is the knee. An 8 GB M2 gets 2, as before. 4K frames cost ~4x the memory: half the tabs."""
+    env = os.environ.get("REMOTION_CONCURRENCY", "").strip()
+    if env.isdigit() and int(env) > 0:
+        return int(env)
+    h = plat.hw()
+    n = max(1, min(h["cores"] // 2 + 1, (h["ram_gb"] - 4) // 2, 10))
+    return max(1, n // 2) if scale > 1 else n
+
+
 def run(cmd: list, cwd: Path | None = None, log: Path | None = None, tail: int = 4000) -> str:
     p = subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True)
     out = "\n".join(l for l in ((p.stdout or "") + (p.stderr or "")).splitlines() if "hi_dict" not in l)
@@ -262,16 +279,36 @@ def render_remotion(props: dict, assets: list, job: str, out_mp4: Path, log: Pat
         props["baseVideo"] = f"jobs/{job}/{Path(props['baseVideo']).name}"
     pf = out_mp4.with_suffix(".props.json")
     pf.write_text(json.dumps(props, ensure_ascii=False))
-    conc = os.environ.get("REMOTION_CONCURRENCY", "2")     # 1 on a memory-starved machine (8 GB with a render alongside)
+    conc = remotion_concurrency(scale)
+    prof, h = profiles(), plat.hw()
+    # intermediate: VideoToolbox H.264 at a high bitrate on macOS (measured VMAF 99.5 vs ProRes HQ, x264 CRF 10 99.4, and
+    # faster); ffmpeg re-encodes it in finish(), so it only has to be transparent. Elsewhere x264 CRF 10 as before.
+    if prof.get("intermediate") == "hw" and h["videotoolbox"]:
+        enc = ["--codec=h264", f"--video-bitrate={prof.get('intermediate_bitrate', '50M')}", "--hardware-acceleration=if-possible"]
+    else:
+        enc = ["--codec=h264", "--crf=10"]
+    # Remotion's frame cache defaults to half the RAM (12 GB here); 1/12 of RAM, 0.5-2 GB, is plenty for a few clips
+    cache = int(min(2 << 30, max(512 << 20, h["ram_gb"] * (1 << 30) // 12)))
     cmd = [plat.tool("npx"), "remotion", "render", "src/index.ts", "Main", str(out_mp4), f"--props={pf}", f"--concurrency={conc}",
-           "--codec=h264", "--crf=10", "--jpeg-quality=95", "--log=error",
-           "--timeout=120000", "--offthreadvideo-cache-size-in-bytes=536870912"]   # a busy machine (e.g. a Blender render alongside) can take >30 s to serve one video frame
+           *enc, "--jpeg-quality=95", "--log=error",
+           "--timeout=120000", f"--offthreadvideo-cache-size-in-bytes={cache}"]   # a busy machine (e.g. a Blender render alongside) can take >30 s to serve one video frame
     if scale != 1.0:
         cmd.append(f"--scale={scale}")
+    with open(log, "a") as f:
+        f.write(f"\nremotion: concurrency {conc}, scale {scale}, {' '.join(enc)}, frame cache {cache >> 20} MB ({h})\n")
     total = max(30, math.ceil((float(props.get("duration", 0)) + 0.4) * 30))
-    chunk = int(os.environ.get("REMOTION_CHUNK", "900"))
+    # chunks restart Chrome's frame extractor (an 8 GB machine needed that); with 16 GB+ a 60 s short is one chunk
+    chunk = int(os.environ.get("REMOTION_CHUNK", "1800" if h["ram_gb"] >= 16 else "900"))
     if total <= chunk:
-        run(cmd, cwd=REMOTION_DIR, log=log)
+        try:
+            run(cmd, cwd=REMOTION_DIR, log=log)
+        except RuntimeError as e:
+            if "Timeout" not in str(e) and "Request closed" not in str(e) and "Target closed" not in str(e):
+                raise
+            # a frame that took >120 s to serve (seen once at frame 258 on a cold first render): one retry, half the tabs
+            with open(log, "a") as f:
+                f.write(f"\nremotion: retrying once with concurrency {max(1, conc // 2)} after: {str(e)[-300:]}\n")
+            run([c if not c.startswith("--concurrency=") else f"--concurrency={max(1, conc // 2)}" for c in cmd], cwd=REMOTION_DIR, log=log)
         return out_mp4
     # long renders in chunks: Remotion's frame extractor (offthread video) can die late in a long render on an 8 GB machine
     # ("Request closed" / frame timeout); each chunk starts a fresh one. Chunks are retried, then joined losslessly.
@@ -296,18 +333,29 @@ def render_remotion(props: dict, assets: list, job: str, out_mp4: Path, log: Pat
     return out_mp4
 
 
-def finish(video: Path, audio_src: Path, out: Path, log: Path, sharpen: bool = True, denoise: bool = True, mode: str = "max") -> dict:
-    """Export: constant 30 fps, light sharpen (denoise off by default: it softens detail), x264 (veryfast CRF 20 / slow CRF 14 / veryslow CRF 13), two-pass loudnorm
-    to -15 LUFS (a touch softer than the -14 platform target; Reels/Shorts normalise anyway) with a gentle warmth shelf."""
-    # highest quality this 8 GB M2 handles comfortably: x264 is CPU-only and streams frames (no RAM risk); CRF is already the
-    # quality-optimal rate control (2-pass only targets a file size), so "multi-pass" here = two-pass loudness + slow presets
-    preset, crf = {"fast": ("veryfast", "20"), "max": ("slow", "14"), "cinematic": ("veryslow", "13")}[mode]
-    xp = [] if mode == "fast" else ["-x264-params", "aq-mode=3:psy-rd=1.0,0.15"]    # aq-mode 3: no banding on dark/parchment gradients
+def finish(video: Path, audio_src: Path, out: Path, log: Path, sharpen: bool = True, denoise: bool = True, mode: str = "max",
+           resolution: str = "1080", size: tuple | None = None) -> dict:
+    """Export: constant 30 fps, light sharpen (denoise off by default: it softens detail), encoder and quality from
+    config/render_profiles.json (1080p: x264 by mode; 4K: VideoToolbox HEVC), two-pass loudnorm to -15 LUFS (a touch
+    softer than the -14 platform target; Reels/Shorts normalise anyway) with a gentle warmth shelf."""
+    # 1080p stays on x264: measured on the M5 Pro, veryfast CRF 20 encodes a 46 s short in 3.4 s (VMAF 97.2) and slow CRF 14
+    # in 19 s (VMAF 99.2), while VideoToolbox H.264 needs 5.1 s for VMAF 97.1-98.6 - the unsharp filter, not the encoder,
+    # sets the pace. CRF is already the quality-optimal rate control, so "multi-pass" = two-pass loudness + slow presets.
+    pr = profiles()
+    mp, rp = pr["modes"][mode], pr["resolutions"][resolution]
+    if rp.get("final_encoder") == "hevc_videotoolbox" and plat.hw()["videotoolbox"]:
+        venc = ["-c:v", "hevc_videotoolbox", "-q:v", str(rp.get("vt_quality", 75)), "-tag:v", "hvc1", "-g", "60"]
+    else:
+        venc = ["-c:v", "libx264", "-preset", mp["x264_preset"], "-crf", mp["crf"],
+                *(["-x264-params", mp["x264_params"]] if mp.get("x264_params") else []),   # aq-mode 3: no banding on dark/parchment gradients
+                "-profile:v", "high", "-level", rp.get("level", "4.2"), "-g", "60", "-bf", "2"]
     m = run(["ffmpeg", "-hide_banner", "-i", audio_src, "-vn", "-af", "highshelf=f=7000:g=-1.5,loudnorm=I=-15:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"])
     js = json.loads(m[m.rfind("{"): m.rfind("}") + 1])
     ln = (f"highshelf=f=7000:g=-1.5,loudnorm=I=-15:TP=-1.5:LRA=11:measured_I={js['input_i']}:measured_TP={js['input_tp']}:measured_LRA={js['input_lra']}:"
           f"measured_thresh={js['input_thresh']}:offset={js['target_offset']}:linear=true")
     vf = ["fps=30"]
+    if size:   # supersampled composite: scale down to the output size (Lanczos keeps edges and small text crisp)
+        vf.append(f"scale={size[0]}:{size[1]}:flags=lanczos")
     if denoise:
         vf.append("hqdn3d=1.2:1.2:3:3")
     if sharpen:
@@ -315,6 +363,6 @@ def finish(video: Path, audio_src: Path, out: Path, log: Path, sharpen: bool = T
     vf.append("format=yuv420p")
     out.parent.mkdir(parents=True, exist_ok=True)
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-i", audio_src, "-map", "0:v:0", "-map", "1:a:0", "-vf", ",".join(vf),
-         "-c:v", "libx264", "-preset", preset, "-crf", crf, *xp, "-profile:v", "high", "-level", "4.2", "-g", "60", "-bf", "2", "-r", "30",
+         *venc, "-r", "30",
          "-af", ln + ",aresample=48000", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", out], log=log)
     return {"loudness_in": js["input_i"]}

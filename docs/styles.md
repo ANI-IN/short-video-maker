@@ -3,7 +3,7 @@
 > Generated from [`styles/styles.json`](../styles/styles.json) by `pipeline/styles_doc.py`. Edit the registry, then run
 > `python3 video.py styles-doc` (Windows: `py video.py styles-doc`).
 
-27 styles, all 1080×1920 (9:16) at 30 fps. Click a picture to watch that style's preview (`samples/styles/<style>.mp4`).
+30 styles, all 1080×1920 (9:16) at 30 fps. Click a picture to watch that style's preview (`samples/styles/<style>.mp4`).
 When no style is given, `video.py script` uses `edtech`.
 
 **Commands for any style** (replace `STYLE`; on Windows write `py` instead of `python3`):
@@ -22,9 +22,9 @@ Add `--mode fast` for a quick draft, `--lang hi` (Hindi) or `--lang hl` (Hinglis
 
 **Explainer**
 
-| [`edtech`](#edtech) |
-|---|
-| [<img src="../samples/styles/edtech.jpg" width="150" alt="EDTech (system-design canvas)">](../samples/styles/edtech.mp4) |
+| [`edtech`](#edtech) | [`dev-screen`](#dev-screen) | [`protocol-map`](#protocol-map) | [`agent-floor`](#agent-floor) |
+|---|---|---|---|
+| [<img src="../samples/styles/edtech.jpg" width="150" alt="EDTech (system-design canvas)">](../samples/styles/edtech.mp4) | [<img src="../samples/styles/dev-screen.jpg" width="150" alt="Dev screen (IDE, terminal, embeddings, diagrams)">](../samples/styles/dev-screen.mp4) | [<img src="../samples/styles/protocol-map.jpg" width="150" alt="Protocol map (living system map, flying camera, wire panels)">](../samples/styles/protocol-map.mp4) | [<img src="../samples/styles/agent-floor.jpg" width="150" alt="Agent floor (live multi-agent run console)">](../samples/styles/agent-floor.mp4) |
 
 **Documentary**
 
@@ -103,6 +103,90 @@ In Claude Code:
 ```text
 /video-from-script my-script.txt --style edtech
 /make-video <your topic> 60s --style edtech
+```
+
+<br clear="right">
+
+#### dev-screen
+
+<a href="../samples/styles/dev-screen.mp4"><img src="../samples/styles/dev-screen.jpg" width="180" align="right" alt="Dev screen (IDE, terminal, embeddings, diagrams) preview"></a>
+
+**Dev screen (IDE, terminal, embeddings, diagrams)**: A software engineer's screen drawn in code: an IDE where code is typed with a real cadence, run with a cursor click and streams output in the integrated terminal; zsh sessions; an embedding-space plot with a query and its nearest neighbours; pipeline diagrams; a chat app answering with cited sources; a pipeline rail under the captions.
+
+- **Best for:** Programming and AI-engineering tutorials: RAG, APIs, data pipelines, anything shown best as real code being written and run
+- **Engine:** remotion · **music bed:** tech · **source:** `styles/remotion/src/styles/DevScreen.tsx`
+- **Storyboard fields it reads:** per scene dev: {kind: ide | terminal | vectors | diagram | chat | notes, step, chapter, ...} (docs/storyboard.md, dev-screen)
+- **Assets:** None: everything is drawn in code (Inter and JetBrains Mono, bundled)
+- **Preview video:** [`samples/styles/dev-screen.mp4`](../samples/styles/dev-screen.mp4) · **example storyboard:** [`examples/storyboards/rag-fundamentals.json`](../examples/storyboards/rag-fundamentals.json)
+
+```bash
+# your own script
+python3 video.py script my-script.txt --title "My video" --style dev-screen
+# the example storyboard (a quick test)
+python3 video.py make examples/storyboards/rag-fundamentals.json --style dev-screen --mode fast --allow-lint-fail --name try-dev-screen
+```
+
+In Claude Code:
+
+```text
+/video-from-script my-script.txt --style dev-screen
+/make-video <your topic> 60s --style dev-screen
+```
+
+<br clear="right">
+
+#### protocol-map
+
+<a href="../samples/styles/protocol-map.mp4"><img src="../samples/styles/protocol-map.jpg" width="180" align="right" alt="Protocol map (living system map, flying camera, wire panels) preview"></a>
+
+**Protocol map (living system map, flying camera, wire panels)**: A system explained as one living map on warm drafting paper: agents, servers and companies are cards on a table that a virtual camera flies, tilts and drifts across for the whole video. JSON-RPC packets travel the wires, nodes pop in as they are named, agents talk in speech bubbles. Panels swing in over the map: a light code editor with the generated schema, a dark terminal, request/response messages, a task state machine, an Agent Card, comparison tables and timelines. A wire inspector under the captions logs every protocol message.
+
+- **Best for:** Protocols, architectures and distributed systems: MCP, A2A, OAuth, payments, microservices, anything where who talks to whom (and what they say) is the story
+- **Engine:** remotion · **music bed:** tech · **source:** `styles/remotion/src/styles/ProtocolMap.tsx`
+- **Storyboard fields it reads:** per scene pm: {ch, kicker, cam, show, hide, focus, packets, ambient, bubbles, chat, log, insets}; first scene pm.world = {nodes, wires} (docs/storyboard.md, protocol-map)
+- **Assets:** None: everything is drawn in code (Instrument Serif, Inter and JetBrains Mono, bundled)
+- **Preview video:** [`samples/styles/protocol-map.mp4`](../samples/styles/protocol-map.mp4) · **example storyboard:** [`examples/storyboards/mcp-a2a.json`](../examples/storyboards/mcp-a2a.json)
+
+```bash
+# your own script
+python3 video.py script my-script.txt --title "My video" --style protocol-map
+# the example storyboard (a quick test)
+python3 video.py make examples/storyboards/mcp-a2a.json --style protocol-map --mode fast --allow-lint-fail --name try-protocol-map
+```
+
+In Claude Code:
+
+```text
+/video-from-script my-script.txt --style protocol-map
+/make-video <your topic> 60s --style protocol-map
+```
+
+<br clear="right">
+
+#### agent-floor
+
+<a href="../samples/styles/agent-floor.mp4"><img src="../samples/styles/agent-floor.jpg" width="180" align="right" alt="Agent floor (live multi-agent run console) preview"></a>
+
+**Agent floor (live multi-agent run console)**: A multi-agent run shown live on a light operations console: a dark run bar counts agents, tokens and dollars for the whole video; agent panes split open as workers spawn, each with its own context-window gauge, status pill and streaming tool-call log; briefs and compressed summaries fly between lead and workers; pattern diagrams animate messages along their edges; a light code editor types real SDK code over a terminal. A scrolling run timeline under the captions draws every agent's activity as a live trace.
+
+- **Best for:** AI agents and orchestration: multi-agent systems, agent workflows, tool use, job schedulers, anything where several workers run in parallel and hand results back
+- **Engine:** remotion · **music bed:** tech · **source:** `styles/remotion/src/styles/AgentFloor.tsx`
+- **Storyboard fields it reads:** per scene af: {kicker, c, run, blocks:[floor|topo|code|stat|list|groups|split|chips|table], cam, meter, act} (docs/storyboard.md, agent-floor)
+- **Assets:** None: everything is drawn in code (Inter and JetBrains Mono, bundled)
+- **Preview video:** [`samples/styles/agent-floor.mp4`](../samples/styles/agent-floor.mp4) · **example storyboard:** [`examples/storyboards/multi-agent-systems.json`](../examples/storyboards/multi-agent-systems.json)
+
+```bash
+# your own script
+python3 video.py script my-script.txt --title "My video" --style agent-floor
+# the example storyboard (a quick test)
+python3 video.py make examples/storyboards/multi-agent-systems.json --style agent-floor --mode fast --allow-lint-fail --name try-agent-floor
+```
+
+In Claude Code:
+
+```text
+/video-from-script my-script.txt --style agent-floor
+/make-video <your topic> 60s --style agent-floor
 ```
 
 <br clear="right">

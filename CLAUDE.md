@@ -22,6 +22,15 @@ works through Claude Code (slash commands below) or the terminal (`video.py`).
   Whisper-side scripts run in `.venv-tts`.
 - Videos take minutes (fast ≈ 3–5 min, max ≈ 10–15 min per 60 s): run `video.py script` / `video.py make` in the
   background and wait for completion. Never start two renders at once (8 GB machines run out of memory).
+- Modes: `--mode preview` (half resolution, no QC: a quick look) · `fast` · `max` · `cinematic`; `--resolution 4k`.
+  Settings per mode live in `config/render_profiles.json`; Remotion concurrency is automatic (`REMOTION_CONCURRENCY`
+  overrides it). Measure changes with `pipeline/bench.py` (see `docs/benchmarks.md`) before claiming a speed-up.
+- Coding tutorials: `--style dev-screen` with a storyboard of `dev` blocks (`docs/storyboard.md#dev-screen`).
+- Protocols and architectures: `--style protocol-map` with `pm` blocks (`docs/storyboard.md#protocol-map-a-living-system-map`).
+  Give every video its own creative direction; never reuse one video's look for an unrelated topic.
+- AI agents and orchestration: `--style agent-floor` with `af` blocks (`docs/storyboard.md#agent-floor-a-live-multi-agent-run`).
+- Company logo: the Dexity logo goes on every video (`config/brand.json` `default: on`). Pass `--no-brand` only when the
+  user says a video is for their own use. `default` can also be `ask` (prompt before each render) or `off`.
 - Results: `output/<name>/final/<name>.mp4` plus `.report.json`, `.cover.jpg`, `.sheet.jpg`, `.CREDITS.txt`.
   `python3 video.py list` lists them.
 
@@ -41,6 +50,8 @@ works through Claude Code (slash commands below) or the terminal (`video.py`).
   Read and write text files with `encoding="utf-8"`.
 - English scripts are 100% English (proper nouns and lakh/crore excepted); Indian audience by default (see
   `.claude/commands/make-video.md`).
+  Exception: the Dexity series (MCP/A2A, RAG, multi-agent, observability, interview questions) is for a **US audience**:
+  `"region": "us"`, dollars, US cities, month-first dates, American English.
 
 ## Where things are
 

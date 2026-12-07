@@ -21,3 +21,6 @@ __pycache__/
 # local editor / agent state
 .claude/launch.json
 .claude/settings.local.json
+# Claude Code agent skills (installed locally from skills-lock.json)
+.agents/
+.claude/skills/

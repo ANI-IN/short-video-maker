@@ -1,5 +1,4 @@
 {
- "default": "edtech",
  "styles": {
   "real-footage": {
    "n": 0,
@@ -381,7 +380,56 @@
    "qc_not_applied": {
     "balance": "a dark, minimal canvas with a few glowing cards is the design; the band-detail measure reads its deliberate negative space as empty"
    }
+  },
+  "dev-screen": {
+   "n": 27,
+   "engine": "remotion",
+   "group": "Explainer",
+   "label": "Dev screen (IDE, terminal, embeddings, diagrams)",
+   "music": "tech",
+   "uses": "per scene dev: {kind: ide | terminal | vectors | diagram | chat | notes, step, chapter, ...} (docs/storyboard.md, dev-screen)",
+   "desc": "A software engineer's screen drawn in code: an IDE where code is typed with a real cadence, run with a cursor click and streams output in the integrated terminal; zsh sessions; an embedding-space plot with a query and its nearest neighbours; pipeline diagrams; a chat app answering with cited sources; a pipeline rail under the captions",
+   "sample": "samples/styles/dev-screen.mp4",
+   "best_for": "Programming and AI-engineering tutorials: RAG, APIs, data pipelines, anything shown best as real code being written and run",
+   "assets": "None: everything is drawn in code (Inter and JetBrains Mono, bundled)",
+   "example_storyboard": "examples/storyboards/rag-fundamentals.json",
+   "source": "styles/remotion/src/styles/DevScreen.tsx",
+   "captionKey": "#5aa9ff",
+   "supersample": 2
+  },
+  "protocol-map": {
+   "n": 28,
+   "engine": "remotion",
+   "group": "Explainer",
+   "label": "Protocol map (living system map, flying camera, wire panels)",
+   "music": "tech",
+   "uses": "per scene pm: {ch, kicker, cam, show, hide, focus, packets, ambient, bubbles, chat, log, insets}; first scene pm.world = {nodes, wires} (docs/storyboard.md, protocol-map)",
+   "desc": "A system explained as one living map on warm drafting paper: agents, servers and companies are cards on a table that a virtual camera flies, tilts and drifts across for the whole video. JSON-RPC packets travel the wires, nodes pop in as they are named, agents talk in speech bubbles. Panels swing in over the map: a light code editor with the generated schema, a dark terminal, request/response messages, a task state machine, an Agent Card, comparison tables and timelines. A wire inspector under the captions logs every protocol message",
+   "sample": "samples/styles/protocol-map.mp4",
+   "best_for": "Protocols, architectures and distributed systems: MCP, A2A, OAuth, payments, microservices, anything where who talks to whom (and what they say) is the story",
+   "assets": "None: everything is drawn in code (Instrument Serif, Inter and JetBrains Mono, bundled)",
+   "example_storyboard": "examples/storyboards/mcp-a2a.json",
+   "source": "styles/remotion/src/styles/ProtocolMap.tsx",
+   "captionKey": "#ffb199",
+   "supersample": 2
+  },
+  "agent-floor": {
+   "n": 29,
+   "engine": "remotion",
+   "group": "Explainer",
+   "label": "Agent floor (live multi-agent run console)",
+   "music": "tech",
+   "uses": "per scene af: {kicker, c, run, blocks:[floor|topo|code|stat|list|groups|split|chips|table], cam, meter, act} (docs/storyboard.md, agent-floor)",
+   "desc": "A multi-agent run shown live on a light operations console: a dark run bar counts agents, tokens and dollars for the whole video; agent panes split open as workers spawn, each with its own context-window gauge, status pill and streaming tool-call log; briefs and compressed summaries fly between lead and workers; pattern diagrams animate messages along their edges; a light code editor types real SDK code over a terminal. A scrolling run timeline under the captions draws every agent's activity as a live trace",
+   "sample": "samples/styles/agent-floor.mp4",
+   "best_for": "AI agents and orchestration: multi-agent systems, agent workflows, tool use, job schedulers, anything where several workers run in parallel and hand results back",
+   "assets": "None: everything is drawn in code (Inter and JetBrains Mono, bundled)",
+   "example_storyboard": "examples/storyboards/multi-agent-systems.json",
+   "source": "styles/remotion/src/styles/AgentFloor.tsx",
+   "captionKey": "#a5b4fc",
+   "supersample": 2
   }
  },
- "_about": "Central style registry. One entry per style: n (gallery order), engine, group, label, desc (what it looks like), best_for (intended use), uses (storyboard fields it reads), music (default bed), assets, sample, example_storyboard, source, and optional qc_not_applied ({check: reason}) for quality checks that do not fit the style's design. docs/styles.md is generated from this file: run `python3 video.py styles-doc` after editing. `default` is the style `video.py script` uses when --style is not given."
+ "_about": "Central style registry. One entry per style: n (gallery order), engine, group, label, desc (what it looks like), best_for (intended use), uses (storyboard fields it reads), music (default bed), assets, sample, example_storyboard, source, optional supersample (render at N x and scale down: sharper small text, slower composite) and optional qc_not_applied ({check: reason}) for quality checks that do not fit the style's design. docs/styles.md is generated from this file: run `python3 video.py styles-doc` after editing. `default` is the style `video.py script` uses when --style is not given.",
+ "default": "edtech"
 }

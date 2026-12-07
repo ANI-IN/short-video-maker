@@ -95,7 +95,8 @@ def search_openverse(q: str, n: int = 14) -> list[dict]:
                         "credit": {"title": r.get("title"), "creator": r.get("creator"), "license": f"CC {r['license'].upper()} {r.get('license_version') or ''}".strip(),
                                    "url": r.get("foreign_landing_url"), "source": r.get("source")}})
         return out
-    return _cached("ov2:" + q, run)
+    # rawpixel serves its previews with a watermark drawn across the picture
+    return [c for c in _cached("ov2:" + q, run) if (c["credit"].get("source") or "").lower() != "rawpixel"]
 
 
 def search_commons_video(q: str, n: int = 8) -> list[dict]:

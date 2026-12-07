@@ -18,9 +18,10 @@ Run everything from the project root. Windows: `py` instead of `python3`.
    breaks; otherwise keep it as written.
 3. Pick a title (from the user, or the script's first line) and the style: the user's `--style`, else `edtech`.
    If the user asks which style suits, run `python3 video.py styles` and recommend one from docs/styles.md.
-4. Run in the background (fast ≈ 3–5 min, max ≈ 10–15 min per 60 s):
+4. The Dexity logo goes on by default (config/brand.json); add `--no-brand` only if the user says the video is for their
+   own use. Run in the background (fast ≈ 3–5 min, max ≈ 10–15 min per 60 s):
    ```bash
-   python3 video.py script <file> --title "<title>" --style <style> --lang <en|hi|hl> --mode <fast|max|cinematic> [--voice <key>]
+   python3 video.py script <file> --title "<title>" --style <style> --lang <en|hi|hl> --mode <fast|max|cinematic> [--voice <key>] [--no-brand]
    ```
 5. When it finishes, read `output/<name>/final/<name>.report.json`. Report: the video path, duration, voice, style,
    the QC result (list any failed check with its detail) and the Instagram caption in the report. If QC failed, say so

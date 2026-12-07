@@ -50,6 +50,40 @@ def make_env(name, req):
     run([venv_py(name), "-m", "pip", "install", "--quiet", "-r", ROOT / req])
 
 
+ASR_REPO = "onnx-community/whisper-base.en_timestamped"     # explainroo's word-timing model (src/models.js ASR_MODEL), q8
+ASR_FILES = ["config.json", "generation_config.json", "preprocessor_config.json", "tokenizer.json", "tokenizer_config.json",
+             "onnx/encoder_model_quantized.onnx", "onnx/decoder_model_merged_quantized.onnx"]
+
+
+def fetch_resumable(url, dest, tries=12):
+    """Download with resume: a dropped connection continues from the bytes already on disk (explainroo's own first-use
+    download restarts from zero and gave up after 3-8 MB of 80 MB on a flaky line)."""
+    import time
+    import urllib.request
+    part = dest.with_name(dest.name + ".part")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    for attempt in range(tries):
+        have = part.stat().st_size if part.exists() else 0
+        req = urllib.request.Request(url, headers={"Range": f"bytes={have}-"} if have else {})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r, open(part, "ab" if have and r.status == 206 else "wb") as f:
+                shutil.copyfileobj(r, f, 1 << 20)
+            part.replace(dest)
+            return
+        except Exception as e:
+            print(f"  {dest.name}: {type(e).__name__}, retrying ({attempt + 1}/{tries})", flush=True)
+            time.sleep(min(30, 2 ** attempt))
+    sys.exit(f"Could not download {url}. Check the connection and run this again (it resumes).")
+
+
+def fetch_asr_model():
+    cache = Path(os.environ.get("EXPLAINROO_CACHE") or Path.home() / ".cache" / "explainroo") / "models" / ASR_REPO
+    for f in ASR_FILES:
+        if not (cache / f).exists():
+            fetch_resumable(f"https://huggingface.co/{ASR_REPO}/resolve/main/{f}", cache / f)
+    print(f"speech-timing model ready ({cache})")
+
+
 def main():
     say("Checking prerequisites")
     if sys.version_info[:2] != (3, 12):
@@ -75,6 +109,9 @@ def main():
         run([git, "-C", ex, "checkout", "--quiet", EXPLAINROO_COMMIT])
     if not (ex / "node_modules").exists():
         run([npm, "ci", "--silent"], cwd=ex)
+
+    say("explainroo speech-timing model (about 80 MB, resumable)")
+    fetch_asr_model()
 
     say("Remotion styles")
     rem = ROOT / "styles" / "remotion"

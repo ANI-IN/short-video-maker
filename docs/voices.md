@@ -14,10 +14,11 @@ with a new seed and the clearest take is kept. Loudness is evened out for the fi
 
 | | Voice | Voice ID | Character | Use it for |
 |---|---|---|---|---|
-| **Final (default)** | **Liam** | `TX3LPaxmHKxFdv7VOQHJ` | Young American male, energetic, warm | Reels, Shorts, explainers |
+| **Final (default)** | **David** | `TN1kP6pZcw9FN1fZzGwC` | Calm, warm American male narrator (Voice Library) | Long explainers, Reels, Shorts |
 
-Liam is one of ElevenLabs' own default voices, so every account can use it without adding anything.
-The registry also lists the other 20 ElevenLabs default voices as optional choices:
+David comes from the ElevenLabs Voice Library: add it to *My Voices* in your ElevenLabs account once, or switch back
+with `python3 video.py voices use liam`. Liam (`TX3LPaxmHKxFdv7VOQHJ`) is an ElevenLabs default voice every account can use.
+The registry also lists the ElevenLabs default voices as optional choices:
 
 | Voice | Voice ID | Character | Recommended content |
 |---|---|---|---|

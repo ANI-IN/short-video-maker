@@ -5,7 +5,7 @@
 ![license](https://img.shields.io/badge/license-MIT-green)
 
 Make finished vertical videos (9:16, 1080×1920) for Instagram Reels and YouTube Shorts on your own computer, driven
-from **Claude Code**: script → **ElevenLabs** narration → one of **27 animated styles** (or licensed footage) →
+from **Claude Code**: script → **ElevenLabs** narration → one of **30 animated styles** (or licensed footage) →
 word-by-word captions → music and sound effects → quality-checked MP4.
 
 ```text
@@ -36,12 +36,13 @@ There is no web app and no server: everything runs from Claude Code or the termi
 15. [FAQ](#15-faq)
 16. [Security and privacy](#16-security-and-privacy)
 17. [Third-party software and licence](#17-third-party-software-and-licence)
+18. [Render speed, profiles and Apple Silicon](#18-render-speed-profiles-and-apple-silicon)
 
 ---
 
 ## 1. Sample videos
 
-All narrated by the default ElevenLabs voice (**Liam**), used exactly as ElevenLabs delivers it.
+Narrated by ElevenLabs voices used exactly as ElevenLabs delivers them: the three 5-minute explainers use **David** (the current default), the older reels use **Liam**. The 5-minute videos carry the Dexity logo (`config/brand.json`).
 
 | Video | Style | Length | How it was made |
 |---|---|---|---|
@@ -49,7 +50,10 @@ All narrated by the default ElevenLabs voice (**Liam**), used exactly as ElevenL
 | [RAG explained](samples/rag-explainer-reel.mp4) | EDTech canvas | 83 s | Hand-tuned composition, sources in [`examples/reels/rag/`](examples/reels/rag/) |
 | [How a UPI payment works](samples/upi-explainer-reel.mp4) | EDTech canvas | 87 s | Hand-tuned composition, sources in [`examples/reels/upi/`](examples/reels/upi/) |
 | [How this project works](samples/project-overview.mp4) | EDTech | 68 s | `python3 video.py make examples/storyboards/project-overview.json --style edtech` |
-| [27 style previews](samples/styles/) | every style | 20–30 s each | `python3 video.py samples` (see [§8](#8-video-styles)) |
+| [RAG fundamentals, built in Python](samples/rag-fundamentals.mp4) | Dev screen | about 5 min | `python3 video.py make examples/storyboards/rag-fundamentals.json --style dev-screen --mode max --allow-lint-fail` |
+| [MCP vs A2A, how agents reach tools and each other](samples/mcp-a2a.mp4) | Protocol map | about 5 min 30 s | `python3 video.py make examples/storyboards/mcp-a2a.json --style protocol-map --mode max --allow-lint-fail` |
+| [Multi-agent systems, one lead and five workers](samples/multi-agent-systems.mp4) | Agent floor | about 5 min | `python3 video.py make examples/storyboards/multi-agent-systems.json --style agent-floor --mode max --allow-lint-fail` |
+| [30 style previews](samples/styles/) | every style | 20–30 s each | `python3 video.py samples` (see [§8](#8-video-styles)) |
 
 The three explainers are hand-built Remotion compositions where every animation is keyed to a spoken word; the
 reusable **EDTech** style was distilled from them. Everything else is produced end to end by the pipeline.
@@ -61,7 +65,8 @@ reusable **EDTech** style was distilled from them. Everything else is produced e
 git clone https://github.com/ANI-IN/short-video-maker.git
 cd short-video-maker
 
-# 2. Install (checks your tools, creates the Python environments, downloads the render engines)
+# 2. Install (one command: checks your tools, creates the Python environments, downloads the render engines
+#    and the speech-timing model with resume)
 ./setup.sh                      # Windows: setup.cmd
 
 # 3. Add your ElevenLabs API key (paid plan): edit .env, or type it hidden:
@@ -75,6 +80,7 @@ claude
 #    /video-from-script examples/scripts/what-is-an-api.txt --style edtech
 #    ... or straight from the terminal:
 python3 video.py script examples/scripts/what-is-an-api.txt --title "What is an API" --style edtech --mode fast
+#    Quick look first (half resolution, about a minute): --mode preview.  Final: --mode max.  4K: --resolution 4k
 ```
 
 The video appears in `output/what-is-an-api-<date>/final/what-is-an-api-<date>.mp4`.
@@ -300,8 +306,10 @@ python3 video.py voices account
 ### Voices
 
 The registry [`config/voices.json`](config/voices.json) lists the 21 official ElevenLabs default voices (usable by
-every account). The default narrator is **Liam** (`TX3LPaxmHKxFdv7VOQHJ`): young American male, energetic and warm,
-made for Reels and Shorts.
+every account) plus custom voices added by the team. The default narrator is **David** (`TN1kP6pZcw9FN1fZzGwC`, "Clear, Engaging Narrator"): a calm, warm American
+male from the ElevenLabs Voice Library, added to the registry as a custom voice. Library voices must be added to
+*My Voices* in your ElevenLabs account before your key can use them; if yours cannot, run
+`python3 video.py voices use liam` (Liam is an ElevenLabs default voice every account has).
 
 ```bash
 python3 video.py voices list                      # all voices; * marks the default
@@ -357,12 +365,14 @@ python3 video.py feedback what-is-an-api-1125-2010 --views 12000 --likes 900 --r
 |---|---|---|---|
 | `--style` | any name from `video.py styles` | `edtech` | Visual style ([§8](#8-video-styles)) |
 | `--lang` | `en`, `hi`, `hl` | `en` | English, Hindi, Hinglish (Roman captions, Devanagari voice text) |
-| `--mode` | `fast`, `max`, `cinematic` | `max` | `fast`: one take, quick encode, checks without auto-fix (≈3–5 min per 60 s). `max`: up to 3 takes per scene, full checks with 2 auto-fix rounds (≈10–15 min). `cinematic`: up to 5 takes, 4 fix rounds, slowest encode |
+| `--mode` | `preview`, `fast`, `max`, `cinematic` | `max` | `preview`: half resolution, quickest encode, no checks: to look before the real render. `fast`: one take, quick encode, checks without auto-fix. `max`: up to 3 takes per scene, full checks with 2 auto-fix rounds. `cinematic`: up to 5 takes, 4 fix rounds, slowest encode. On an M5 Pro a 46 s video takes ≈ 1.1 min (`fast`) / 4 min (`max`); see [docs/benchmarks.md](docs/benchmarks.md). Settings live in [`config/render_profiles.json`](config/render_profiles.json) |
+| `--resolution` | `1080`, `4k` | `1080` | `4k`: 2160×3840, rendered at 2× so text stays sharp, HEVC encoded with the Mac's hardware encoder (x264 on Windows/Linux, slower) |
 | `--title` | text | required for `script` | Title; also names the output folder |
 | `--name` | text | title + date-time | Output folder and file name |
-| `--out` | folder | `output/<name>` | Where to write |
+| `--out` | folder | `output/<name>` | Where to write (`make`: next to the storyboard, except storyboards in `examples/`, which go to `output/<name>`) |
 | `--voice` | a key from `video.py voices list` | the default voice | Narrator for this video (`script` only; storyboards use `"hosts"`) |
 | `--allow-lint-fail` | flag | off | `make` only: don't stop on the hook/wording rules meant for AI-written scripts |
+| `--brand` / `--no-brand` | flag | `on` | Add the company logo (Dexity, bottom-right, whole video) or leave it off. Without either flag `video.py` follows `"default"` in [`config/brand.json`](config/brand.json): `on`, `off`, or `ask` (asks in the terminal). The logo file, size and position live there too |
 
 ### Script format
 
@@ -387,6 +397,19 @@ Which API do you use most? Tell me in the comments.
 - Length: about 2.5 words per second, so 150 words ≈ 60 s.
 - Save as UTF-8 text (any editor does this; Hindi in Devanagari works).
 
+### Region, branding and the Dexity series
+
+- **Region:** any `"region"` other than `"india"` (e.g. `"us"`) in a storyboard turns off India-specific wording rules (rupees, Indian examples) for US
+  audiences; leave it out for the default India rules.
+- **Logo:** `config/brand.json` puts the Dexity logo (`styles/remotion/public/brand/dexity.png`) bottom-right on every
+  video. QC ignores the logo area when it reads on-screen text. Use `--no-brand` only for personal tests.
+- **Long explainers (about 5 min):** write a storyboard (see [docs/storyboard.md](docs/storyboard.md)) and render it with one
+  of the storyboard-only styles: `dev-screen` (coding), `protocol-map` (protocols/architecture), `agent-floor` (multi-agent
+  systems). The three examples in `examples/storyboards/` (`rag-fundamentals`, `mcp-a2a`, `multi-agent-systems`) are the
+  reference for each. A video is finished only when its QC report passes every check.
+- **One render at a time:** never run two renders at once. On a laptop keep it plugged in and awake
+  (macOS: prefix the command with `caffeinate -ims`); a sleeping Mac makes Remotion time out.
+
 ### What happens when you make a video
 
 ```mermaid
@@ -408,7 +431,7 @@ More diagrams: [docs/diagrams/](docs/diagrams/).
 
 ## 8. Video styles
 
-27 styles on two render engines. **Gallery with a preview picture and every command for each style:
+30 styles on two render engines (11 explainroo, 19 Remotion). **Gallery with a preview picture and every command for each style:
 [docs/styles.md](docs/styles.md).** Preview videos are in [`samples/styles/`](samples/styles/).
 
 The command per style (Windows: `py` instead of `python3`; in Claude Code: `/video-from-script my-script.txt --style STYLE`):
@@ -441,6 +464,9 @@ The command per style (Windows: `py` instead of `python3`; in Claude Code: `/vid
 | [<img src="samples/styles/split-screen.jpg" width="72" alt="Split Screen">](samples/styles/split-screen.mp4) | **[`split-screen`](docs/styles.md#split-screen)**<br>Data & infographic | Two-sided comparisons: A versus B | `python3 video.py script my-script.txt --title "My video" --style split-screen` |
 | [<img src="samples/styles/pixel-art.jpg" width="72" alt="Pixel Art">](samples/styles/pixel-art.mp4) | **[`pixel-art`](docs/styles.md#pixel-art)**<br>Retro & novelty | Retro gaming and nostalgic topics | `python3 video.py script my-script.txt --title "My video" --style pixel-art` |
 | [<img src="samples/styles/emoji-pop.jpg" width="72" alt="Emoji Pop">](samples/styles/emoji-pop.mp4) | **[`emoji-pop`](docs/styles.md#emoji-pop)**<br>Retro & novelty | Light, upbeat social content | `python3 video.py script my-script.txt --title "My video" --style emoji-pop` |
+| [<img src="samples/styles/dev-screen.jpg" width="72" alt="Dev screen">](samples/styles/dev-screen.mp4) | **[`dev-screen`](docs/storyboard.md#dev-screen)**<br>Explainer | Coding tutorials: an IDE with code typed and run, terminal, embedding plots, a chat app, architecture diagrams | storyboard only (each scene needs a `dev` block): `python3 video.py make my-board.json --style dev-screen --allow-lint-fail` |
+| [<img src="samples/styles/protocol-map.jpg" width="72" alt="Protocol map">](samples/styles/protocol-map.mp4) | **[`protocol-map`](docs/storyboard.md#protocol-map-a-living-system-map)**<br>Explainer | Protocols and architectures: a living system map filmed by a flying camera, packets on wires, code, terminal and message panels, a wire inspector | storyboard only (each scene needs a `pm` block): `python3 video.py make my-board.json --style protocol-map --allow-lint-fail` |
+| [<img src="samples/styles/agent-floor.jpg" width="72" alt="Agent floor">](samples/styles/agent-floor.mp4) | **[`agent-floor`](docs/storyboard.md#agent-floor-a-live-multi-agent-run)**<br>Explainer | AI agents and orchestration: a live multi-agent run with worker panes, context gauges, a topology, code and a run timeline | storyboard only (each scene needs an `af` block): `python3 video.py make my-board.json --style agent-floor --allow-lint-fail` |
 | [<img src="samples/styles/old-film.jpg" width="72" alt="Old Film">](samples/styles/old-film.mp4) | **[`old-film`](docs/styles.md#old-film)**<br>Retro & novelty | Vintage stories and 'back in the day' facts | `python3 video.py script my-script.txt --title "My video" --style old-film` |
 
 The example storyboards behind the previews are in [`examples/storyboards/`](examples/storyboards/); to render one
@@ -518,10 +544,12 @@ short-video-maker/
 ├── CLAUDE.md                   project guide Claude Code reads automatically
 ├── .claude/commands/           slash commands: setup, video-from-script, make-video, styles, voices
 ├── config/
-│   └── voices.json             ElevenLabs voice registry (IDs only; default narrator)
+│   ├── voices.json             ElevenLabs voice registry (IDs only; default narrator)
+│   ├── brand.json              company logo overlay (Dexity; on by default)
+│   └── render_profiles.json    render settings per mode (scale, encoder, CRF, QC rounds)
 ├── styles/
-│   ├── styles.json             style registry (27 styles: engine, group, use case, sample, source)
-│   ├── remotion/               Remotion project: React styles (src/styles/), reels (src/mcpreel/), fonts
+│   ├── styles.json             style registry (30 styles: engine, group, use case, sample, source)
+│   ├── remotion/               Remotion project: React styles (src/styles/), reels (src/mcpreel/), fonts, logo (public/brand/)
 │   └── explainroo/             explainroo-engine styles (one folder per style)
 ├── pipeline/                   the video engine
 │   ├── make_video.py           orchestrator: storyboard → finished, checked MP4
@@ -534,17 +562,19 @@ short-video-maker/
 │   ├── humanize.py · viral.py · hooks.py   script checks used by /make-video
 │   ├── voices.py · doctor.py · selftest.py · feedback.py   CLI tools behind video.py
 │   ├── plat.py · asr.py · ocr.py   cross-platform layer (paths, Whisper backend, OCR backend)
+│   ├── bench.py                render benchmark (CPU, memory, GPU, per-step time)
 │   └── reel_*.py               tools used to hand-build the three explainer reels
 ├── examples/
 │   ├── scripts/                plain-text scripts to try
 │   ├── storyboards/            storyboards behind the style previews and the overview video
 │   └── reels/                  scripts, word maps and research of the three explainer reels
 ├── samples/                    sample videos (+ styles/: one preview .mp4 and poster .jpg per style)
-├── docs/                       styles gallery, storyboard format, voices, architecture, troubleshooting, diagrams
+├── docs/                       styles gallery, storyboard format, voices, architecture, troubleshooting, diagrams, audit, benchmarks
 ├── .github/workflows/          CI: install + self-test on Windows, macOS and Linux
 ├── requirements.txt            .venv packages  ·  requirements-voice.txt: .venv-tts packages
 ├── .env.example                configuration template (copy → .env)
 ├── learnings.json · learnings.md   what past videos taught (updated after each video and by `video.py feedback`)
+├── skills-lock.json            lock file of the Remotion agent skills (remotion-dev/skills) Claude Code uses to edit styles
 ├── THIRD_PARTY.md · LICENSE
 └── output/                     (created, git-ignored) your videos
 ```
@@ -558,7 +588,7 @@ Created on your machine and git-ignored: `.env`, `.venv/`, `.venv-tts/`, `explai
 | Variable | Default | Meaning |
 |---|---|---|
 | `ELEVENLABS_API_KEY` | (required) | Your ElevenLabs API key |
-| `REMOTION_CONCURRENCY` | `2` | Render threads. Use `1` on 8 GB machines if renders fail |
+| `REMOTION_CONCURRENCY` | auto | Remotion browser tabs. Auto = `min(cores/2+1, (RAM−4 GB)/2, 10)`, halved at 4K (8 on a 15-core / 24 GB Mac, 2 on an 8 GB Mac). Set a number to override |
 | `REMOTION_CHUNK` | `900` | Frames per render chunk (long videos render in chunks, then join) |
 | `ASR_BACKEND` | `mlx` on Apple Silicon, else `faster-whisper` | Whisper backend |
 | `WHISPER_MODEL` | `large-v3-turbo` | faster-whisper model; `small` is faster on a slow CPU |
@@ -627,7 +657,7 @@ pronunciation hints (`say`): [docs/storyboard.md](docs/storyboard.md).
 | ElevenLabs `voice_not_found` | The voice is not in your account: add Voice Library voices to *My Voices* first |
 | ElevenLabs `429` | Too many requests: the pipeline retries; if it persists, wait a minute |
 | A name is mispronounced | Add `"say": {"Konark": "ko-nark"}` to that scene in the storyboard (§12) |
-| Render fails with a timeout or "Request closed" | `REMOTION_CONCURRENCY=1` in `.env`, close other heavy apps, retry |
+| Render fails with a timeout or "Request closed" | The render retries once at half concurrency by itself. If it still fails: `REMOTION_CONCURRENCY=1` in `.env`, close other heavy apps, retry |
 | `QC still failing after auto-fix rounds` | Open `final/*.report.json`; each failed check has a `detail`. Rewrite the flagged line or pick another style |
 | Whisper slow on Windows/Linux | Normal on CPU; `WHISPER_MODEL=small` in `.env` |
 | Garbled Hindi text or `UnicodeDecodeError` on Windows | Run through `py video.py …` (it switches to UTF-8). Calling Python directly: set `PYTHONUTF8=1` |
@@ -671,3 +701,48 @@ them apart avoids conflicts.
 The project's own code is under the [MIT licence](LICENSE). It uses explainroo (MIT), Remotion (Remotion licence:
 free for individuals and small teams, paid for larger companies), Whisper, faster-whisper / mlx-whisper, CLIP,
 RapidOCR / ocrmac, ffmpeg and others: details in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+## 18. Render speed, profiles and Apple Silicon
+
+What the pipeline does on a Mac with Apple Silicon (detected by `pipeline/plat.py:hw()`; other systems keep the
+portable path):
+
+| Part | Apple Silicon path |
+|---|---|
+| Remotion composite | Auto concurrency from cores and RAM; intermediate encoded by VideoToolbox (H.264, 50 Mb/s), so Chrome gets the CPU; video cache capped at RAM/12 |
+| Final encode | 1080p: libx264 (best quality per byte, preset and CRF per mode). 4K: `hevc_videotoolbox` |
+| Whisper checks | MLX on the GPU |
+| Footage ranking (CLIP) | PyTorch on MPS |
+| OCR checks | Apple Vision, several frames at once |
+
+Measured before and after on an M5 Pro (full tables in [docs/benchmarks.md](docs/benchmarks.md)):
+
+| 46 s real-footage video | Before | After |
+|---|---|---|
+| `--mode fast` | 169.9 s | 108.5 s (65.0 s when re-rendering: footage picks are cached) |
+| `--mode max` | 399.8 s | 237.8 s |
+| Remotion composite alone | 83.8 s | 17.3 s |
+
+All render settings (scale, encoder preset, CRF, QC rounds, search breadth, 4K encoder) are in
+[`config/render_profiles.json`](config/render_profiles.json). The full audit, with which of the evaluated tools were
+integrated and why the others were not, is in [docs/audit.md](docs/audit.md).
+
+**Measure a render yourself:**
+
+```bash
+python3 pipeline/bench.py --label my-run --out output/bench/my-run.json -- python3 video.py make examples/storyboards/edtech.json --style edtech --mode fast --allow-lint-fail --name bench
+```
+
+**Several videos:** renders use most of the machine, so run them one after another, never at the same time:
+
+```bash
+for f in my-boards/*.json; do python3 video.py make "$f" --style dev-screen --mode max --allow-lint-fail; done
+```
+
+**Known limitations**
+
+- 30 fps only: the frame rate is fixed across the styles and checks. 60 fps would double render time for little gain on Reels.
+- Homebrew's ffmpeg has no libass or drawtext, so captions are drawn by Remotion (as before).
+- The footage step depends on the network (Openverse and Wikimedia): 40–100 s on the first render, cached after that.
+- 4K enlarges footage photos (text and shapes are re-rendered sharp); sources below 4K stay as sharp as their originals.
+- Remotion agent skills (`.agents/skills`, linked into `.claude/skills`) help Claude Code edit styles; they are not used during a render.

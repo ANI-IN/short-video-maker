@@ -283,8 +283,8 @@ def audio(final: str, props_f: str, lang: str, out: str, exdir: str | None = Non
 
 
 def _ffprobe(f):
-    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames", "-show_entries",
-                          "stream=r_frame_rate,avg_frame_rate,nb_read_frames,width,height:format=duration", "-of", "json", f], capture_output=True, text=True).stdout
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries",
+                          "stream=r_frame_rate,avg_frame_rate,nb_read_packets,width,height:format=duration", "-of", "json", f], capture_output=True, text=True).stdout
     return json.loads(out)
 
 
@@ -302,7 +302,7 @@ def video(final: str, props_f: str, foot_f: str, out: str) -> None:
     props = json.load(open(props_f)); foot = json.load(open(foot_f)) if Path(foot_f).exists() else {}
     checks = []
     p = _ffprobe(final); st = p["streams"][0]; dur = float(p["format"]["duration"])
-    fr = st["r_frame_rate"]; n = int(st.get("nb_read_frames") or 0)
+    fr = st["r_frame_rate"]; n = int(st.get("nb_read_packets") or st.get("nb_read_frames") or 0)   # packets = frames for our CFR output, without a full decode
     exp = round(dur * 30)
     # duplicate-frame runs: compare consecutive frames at low res inside each scene's middle
     tmp = Path(out).with_suffix(".frames"); tmp.mkdir(exist_ok=True)
@@ -413,7 +413,7 @@ def video(final: str, props_f: str, foot_f: str, out: str) -> None:
     # text layout: OCR every second; no text may collide with other text or run off the frame
     try:
         import textcheck
-        tc = textcheck.check(final, every=1.0, skip=[(sc["start"] - 0.4, sc["start"] + 0.1) for sc in props["scenes"][1:]])
+        tc = textcheck.check(final, every=1.0, skip=[(sc["start"] - 0.4, sc["start"] + 0.1) for sc in props["scenes"][1:]], ignore=textcheck.brand_box(props))
         checks.append({"name": "text-layout", "pass": tc["pass"], "detail": f"{len(tc['overlaps'])} text-over-text collisions, {len(tc['edge'])} lines touching the frame edge" +
                        (f"; e.g. {tc['overlaps'][0]['a']!r} x {tc['overlaps'][0]['b']!r} at {tc['overlaps'][0]['t']}s" if tc["overlaps"] else ""), "overlaps": tc["overlaps"],
                        "fix": "move the colliding element into its style zone"})
@@ -440,8 +440,11 @@ def video(final: str, props_f: str, foot_f: str, out: str) -> None:
         BAD = re.compile(r"\bcc[\s-]?(by|0)\b|creative commons|©|\bpublic domain\b|wikimedia|openverse|flickr|undefined|\[object|lorem ipsum|\btodo\b|placeholder|\{\{", re.I)
         BAD_CS = re.compile(r"\bNaN\b|\bnull\b|\bNULL\b")     # case-sensitive: Hinglish "nahi"/"na" OCR'd as "nan" is not a bug
         burned = []
-        for fp in sorted(td.glob("b*.png")):
-            for l in textcheck.ocr(str(fp)):
+        bfr = sorted(td.glob("b*.png"))
+        for fp, lines_ in zip(bfr, textcheck.ocr_many([str(x) for x in bfr])):
+            for l in lines_:
+                if textcheck.in_boxes(l["box"], textcheck.brand_box(props)):
+                    continue
                 if BAD.search(l["text"]) or BAD_CS.search(l["text"]):
                     burned.append(f"{(int(fp.stem[1:]) - 1) * 2}s: {l['text'][:40]}")
         checks.append({"name": "burned-text", "pass": not burned, "detail": f"licence/debug/placeholder text in frames: {len(burned)}" + (": " + "; ".join(burned[:4]) if burned else ""),

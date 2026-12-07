@@ -15,6 +15,9 @@ import { oldFilm } from './OldFilm';
 import { characterStory } from './CharacterStory';
 import { documentaryHistory } from './DocumentaryHistory';
 import { edtech } from './EdTech';
+import { devScreen } from './DevScreen';
+import { protocolMap } from './ProtocolMap';
+import { agentFloor } from './AgentFloor';
 
 export const STYLES: Record<string, StyleDef> = {
   'kinetic-typography': kinetic,
@@ -33,4 +36,7 @@ export const STYLES: Record<string, StyleDef> = {
   'character-story': characterStory,
   'documentary-history': documentaryHistory,
   'edtech': edtech,
+  'dev-screen': devScreen,
+  'protocol-map': protocolMap,
+  'agent-floor': agentFloor,
 };
