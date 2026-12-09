@@ -1,6 +1,6 @@
 # Main environment (.venv): pipeline, footage matching, QC.  Python 3.12 on macOS, Windows or Linux.
 numpy==2.5.5
-pillow==11.3.0
+pillow==13.0.0
 scipy==1.18.1
 soundfile==0.14.0
 librosa==1.0.1
