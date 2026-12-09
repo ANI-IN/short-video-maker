@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Dexity promo storyboard v3</title>
+<style>
+  * { box-sizing: border-box; } html, body { margin: 0; background: #041d4f; color: #f2f2f4; font-family: "Helvetica Neue", system-ui, sans-serif; }
+  .board { width: 1920px; padding: 36px 30px; } h1 { margin: 0 0 6px; font-size: 40px; font-weight: 600; letter-spacing: -1.2px; } h1 span { color: #8fa6d6; font-weight: 400; }
+  .sub { font-size: 17px; color: #BCD4F7; margin-bottom: 22px; max-width: 1840px; line-height: 1.45; }
+  .grid { display: grid; grid-template-columns: repeat(5, 360px); gap: 26px 24px; }
+  .frame { position: relative; width: 360px; height: 203px; border-radius: 10px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #0b3c9c, #041d4f 70%); border: 1px solid #1d3f86; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px; text-align:center; padding: 10px; }
+  .num { position: absolute; left: 10px; top: 8px; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #041d4f; font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+  .new { position:absolute; right:8px; top:8px; background:#00D2EE; color:#041d4f; font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px }
+  .card { background: #fff; color: #041d4f; border-radius: 8px; padding: 7px 11px; font-size: 11px; box-shadow: 0 10px 24px #0008; }
+  .cy { color: #00D2EE; } .big { font-size: 46px; font-weight: 700; letter-spacing: -2px; line-height: 1 }
+  .t { font-size: 12px; color: #8fa6d6; margin-top: 8px; } .b { font-size: 17px; font-weight: 600; margin: 2px 0 3px; }
+  .vo { font-size: 13.5px; color: #8BE9F7; } .d { font-size: 13px; color: #c9d6ef; line-height: 1.4; margin-top: 4px }
+  .tr { margin-top: 5px; font-size: 12.5px; color: #5BE38A; line-height: 1.35; }
+  .notes { margin-top: 26px; display:grid; grid-template-columns: repeat(3, 1fr); gap: 24px; font-size: 15px; line-height: 1.5; color: #dbe6fa }
+  .notes h3 { margin: 0 0 6px; font-size: 18px; color: #fff }
+</style></head><body>
+<div class="board"><h1>Dexity <span>· ~55 s promo · storyboard v3 · new hook, Courtney voice, look upgrades</span></h1>
+<div class="sub">Hook first: the opening line comes from the site's own webinar section ("1 in 2 tech job posts now demand AI skills"), so the first 3 seconds give a reason to keep watching. Then the brand reveal (IK → Dexity rename, for the existing US alumni base), the two goals, proof, and the CTA. Every word and number on screen is taken from dexity.com. Blue = Courtney's VO, green = how the shot becomes the next.</div>
+<div class="grid" id="g"></div>
+<div class="notes">
+ <div><h3>Hook changes</h3>The old opener (a résumé, "the AI era is asking for more") was soft and abstract. The new one opens on a hard, specific number in big type in frame 1, a real-looking job post with the line "AI skills required" lighting up cyan, and a direct question to the viewer. The brand reveal follows straight away, so the viewer knows who is speaking by about 6 s.</div>
+ <div><h3>Look upgrades</h3>One soft key light from the top left: cards get a matching highlight edge and a light sweep as they land. Subtle film grain and a vignette. Deeper depth of field with a few out-of-focus UI shapes in the foreground. Kinetic headline type, larger and tighter. A real music bed (a soft synth pulse at about 100 BPM with a lift into the CTA) instead of the plain pad. Whoosh and click hits on each transform. Instructor photos are kept smaller, so their low-resolution sources stay sharp.</div>
+ <div><h3>Voiceover</h3>ElevenLabs "Courtney – Friendly &amp; Conversational" (your pick), used as delivered. The copy is rewritten to be shorter and more spoken, in second person, with US phrasing. It lands on the free live webinar and "seats are limited" (both on the site). I'll check the pacing against the shots and only re-time the shots, never stretch the voice beyond about 5%.</div>
+</div></div>
+<script>
+const S = [
+ ['0–3.5s', true, `<div class="big">1 <span class="cy">in</span> 2</div><div style="font-size:13px">tech job posts now demand AI skills</div>`, 'Hook: the number', '“One in two tech job posts now asks for AI skills.”', 'Huge kinetic “1 in 2” slams into sharp focus. A job-post card slides under it, and its “AI skills required” line lights up cyan.', 'The cyan highlight shrinks into the Dexity corner bracket and jumps to a résumé.'],
+ ['3.5–6.5s', true, `<div class="card" style="text-align:left"><b>Résumé</b><br>Senior Software Engineer · 8 yrs<br><span style="color:#aaa">Java · AWS · Kafka · <span class="cy">|</span></span></div>`, 'Hook: the question', '“Is your résumé ready?”', 'The skill tags dim one by one. A cyan cursor blinks where the AI skills should be.', 'The cursor slot opens. The IK logo appears and flips into the Dexity logo.'],
+ ['6.5–12s', true, `<div style="font-size:12px;color:#BCD4F7">Interview Kickstart is now</div><div style="font-size:30px;font-weight:700">dexity<span class="cy">⌝</span></div>`, 'Brand reveal', '“Meet Dexity — formerly Interview Kickstart. Live, mentor-led career acceleration for working engineers, managers and data pros.”', 'Rename moment from the site: “Interview Kickstart is now Dexity”. Role chips rise in underneath.', 'The logo’s cyan corner splits into two cards.'],
+ ['12–17s', true, `<div style="display:flex;gap:8px"><div class="card"><b>Get a job</b><br>Interview prep, with an AI edge</div><div class="card"><b>Switch to AI</b><br>AI upskill · FDE · Deep ML</div></div>`, 'Two goals', '“Land the job with an AI edge — or switch into AI itself.”', 'The site’s “Two goals” cards, side by side, with 18+ domains.', 'The bracket picks the right card, which flips into the instructor grid.'],
+ ['17–25s', false, `<div class="card">10 real instructor cards</div><div style="font-size:10px;letter-spacing:2px;color:#BCD4F7">700+ FAANG+ INSTRUCTORS &amp; MENTORS</div>`, 'Taught by practitioners', '“You learn live from engineers and hiring managers at OpenAI, Anthropic, Meta, Google and NVIDIA.”', 'As in v2, with a light sweep across the cards.', 'One card’s corner becomes the code editor.'],
+ ['25–31s', false, `<div class="card" style="background:#0b1533;color:#c4b5fd;font-family:Menlo">project.tsx<br><span style="color:#5BE38A">Shipped ✓</span></div>`, 'Build + mock interviews', '“Build real AI projects. Then practice with real and AI mock interviews, scored on the actual rubric.”', 'Editor → Shipped, which morphs straight into the scorecard (two v2 shots merged to keep the pace).', 'The scorecard bar becomes the timeline.'],
+ ['31–36s', false, `<div style="font-size:11px">Referrals · Mentorship · Negotiation → <span class="card">Offer ✓</span></div>`, 'Through to the offer', '“And career support that stays with you all the way to the offer.”', 'Timeline lights up, ending on “Offer signed”.', 'The Offer card turns into the 25,000+ counter.'],
+ ['36–45s', false, `<div class="big" style="font-size:36px">25,000<span class="cy">+</span></div><div style="font-size:10px">10+ Yrs · $1.2M · 700+ · $50K–$200K<br>Google · Meta · Apple · Netflix…</div>`, 'Proof it works', '“Twenty-five thousand professionals since 2014 — now at Google, Meta, Apple, Netflix and more.”', 'As in v2: stat cards, then the alumni logo strip.', 'The “+” folds into the Dexity mark.'],
+ ['45–55s', false, `<div style="font-size:26px;font-weight:700">dexity<span class="cy">⌝</span></div><div class="card"><b>Register for the free live webinar</b> · dexity.com</div><div style="font-size:10px;color:#BCD4F7">Free · live · seats are limited</div>`, 'End card / call to action', '“Accelerate into the AI-era career you’re already qualified for. Save your seat at the free live webinar, at dexity dot com.”', 'Logo, headline, CTA button, and “Free · live · seats are limited” (site wording). The music lifts here.', 'Hold, then fade to black.'],
+];
+document.getElementById('g').innerHTML = S.map(([t, nw, html, b, vo, d, tr], i) => `<div><div class="frame"><div class="num">${i + 1}</div>${nw ? '<div class="new">NEW</div>' : ''}${html}</div>
+  <div class="t">${t}</div><div class="b">${b}</div><div class="vo">${vo}</div><div class="d">${d}</div><div class="tr">→ ${tr}</div></div>`).join('');
+</script></body></html>

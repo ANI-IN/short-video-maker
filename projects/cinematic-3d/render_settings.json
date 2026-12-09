@@ -1,0 +1,6 @@
+{
+  "fps": 24,
+  "frames": 432,
+  "final":   { "res": [1920, 1080], "samples": 128, "noise_threshold": 0.015 },
+  "preview": { "res": [960, 540],   "samples": 64,  "noise_threshold": 0.05 }
+}

@@ -1,0 +1,7 @@
+build/assets/mentors/
+build/assets/learners/
+build/assets/logos/
+voice/*.mp3
+audio/*.wav
+build/*.mp4
+build/stills*/

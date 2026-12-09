@@ -1,0 +1,8 @@
+frames/
+audio/
+logs/
+assets/
+preview/
+*.blend
+*.blend1
+*.mp4

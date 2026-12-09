@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Dexity promo</title>
+<style>html,body{margin:0;background:#041d4f;height:100%} body{display:flex;align-items:center;justify-content:center} canvas{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;display:block}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+// ===== BEATS: every timing lives here (seconds). START[k] = when shot k is settled on screen. =====
+const START = [0.0, 4.0, 6.2, 14.2, 19.0, 25.6, 32.2, 35.8, 44.0, 49.2];
+const LAST = START.length - 1;
+const TRAVEL = 1.0;            // camera travel time between shots (centred on START[k])
+const END = 59.2;
+const VO = [0.5, 4.0, 6.2, 14.2, 19.0, 25.6, 32.2, 35.8, null, 49.4];   // Courtney VO line starts (shot 9 is music only)
+// ===========================================================================================
+const W = 1920, H = 1080, q = new URLSearchParams(location.search), SCALE = parseFloat(q.get('scale') || '1');
+const cv = document.getElementById('c'); cv.width = W * SCALE; cv.height = H * SCALE; const ctx = cv.getContext('2d');
+const NAVY = '#062F7E', DEEP = '#041d4f', CY = '#00D2EE', VIO = '#7c3aed', MUTED = '#BCD4F7';
+const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif', MONO = 'Menlo, ui-monospace, monospace';
+const clamp01 = v => Math.max(0, Math.min(1, v)), lerp = (a, b, k) => a + (b - a) * k, prog = (t, a, b) => clamp01((t - a) / (b - a));
+const outCubic = k => 1 - Math.pow(1 - clamp01(k), 3), inOutCubic = k => { k = clamp01(k); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+const outQuint = k => 1 - Math.pow(1 - clamp01(k), 5);
+window.EVENTS = START.slice(1).map((t, i) => ({ name: 'whoosh', t: t - TRAVEL / 2 })).concat([{ name: 'end', t: START[LAST] + 0.2 }]);
+
+const img = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s; });
+let LOGO, MARK, MENT = [], LOGOS = [], LEARN = [], IK, DXNAVY;
+const ALUMNI = [['Davide Testuggine', 'Months of prep', 'Meta · New offer', 'This course is just practice, practice, practice, and it works. A couple of weeks later, I accepted my offer with Meta.'],
+  ['Michael Huston', 'Self-study plateau', 'Amazon · New offer', "I can't think of a better recipe for tech-interview success."],
+  ['Swapnil Tailor', 'Found my gaps', 'LinkedIn · New offer', 'Dexity is like a fitness coach for your dream job: it pinpoints your weak spots and shows you exactly how to improve.']];
+const LEARNER_FILES = ['davide-testuggine-e46d97', 'michael-huston-afd49a', 'swapnil-tailor-194e5f'];
+function wrap(c, s, maxW, font) { c.font = font; const out = []; let line = ''; s.split(' ').forEach(w => { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }); if (line) out.push(line); return out; }
+const MENTORS = [['raymond-li-da35e6', 'Raymond Li', 'OpenAI · Meta · Microsoft'], ['matthew-nickens-d77651', 'Matthew Nickens', 'Meta'], ['larry-hu-528b88', 'Larry Hu', 'Meta · Microsoft'],
+  ['yuval-scharf-d7eec5', 'Yuval Scharf', 'Google · Airbnb'], ['michael-bazzoli-2969b2', 'Michael Bazzoli', 'NVIDIA · Groq'], ['kyle-c-82893f', 'Kyle C', 'Anthropic · Amazon'],
+  ['zhuang-liang-508425', 'Zhuang Liang', 'Zoom · Google · Uber'], ['praveen-kashimsetty-1ccf8e', 'Praveen Kashimsetty', 'Microsoft · Meta'], ['mickael-savafi-37a3a3', 'Mickael Savafi', 'Google · Microsoft'],
+  ['chandra-garre-47c87b', 'Chandra Garre', 'Meta · Microsoft · Amazon']];
+const LOGO_FILES = ['google-color', 'meta-c9e93b', 'apple-19825a', 'netflix-14f8d9', 'uber-0a3aa4', 'airbnb-2e14e9', 'stripe-1bdd81', 'dropbox-14f8cf', 'atlassian-69d765', 'asana-ceb00f', 'github-57dada', 'cisco-2c3e5a'];
+
+// world positions of each shot's focus (camera centre). x always increases, so travel never reverses.
+const DRIFT = 14;   // px/s slow rightward camera drift
+const RAW = [[0, 0], [2000, 280], [4000, 40], [6200, 300], [8600, 60], [10900, 320], [13200, 80], [15400, 340], [17800, 100], [20200, 320]];
+const P = RAW.map(([x, y], k) => [x + DRIFT * Math.min(START[k] + (k < LAST ? (START[k + 1] - START[k]) / 2 : 1.5), START[LAST] + 1.5), y]);
+function camAt(t) {
+  let x = RAW[0][0], y = RAW[0][1];
+  for (let k = 1; k < P.length; k++) { const e = inOutCubic(prog(t, START[k] - TRAVEL / 2, START[k] + TRAVEL / 2)); x += (RAW[k][0] - RAW[k - 1][0]) * e; y += (RAW[k][1] - RAW[k - 1][1]) * e; }
+  const drift = Math.min(t, START[LAST] + 1.5) * DRIFT;   // slow constant rightward drift: never still
+  return { x: x + drift, y, z: 1 + 0.07 * (t / END) };  // slow monotonic push
+}
+const shotOf = t => { let k = 0; for (let i = 0; i < START.length; i++) if (t >= START[i] - TRAVEL / 2) k = i; return k; };
+
+// ---- drawing helpers (world units) ----
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+const HOOKY = lt => lerp(170, 0, inOutCubic(prog(lt, 0.9, 2.0)));   // hook number starts centred, glides up as the job card arrives
+let SLT = 0;   // current shot's local time, for the light sweep
+function card(c, x, y, w, h, fill = '#fff', r = 22) {
+  c.save(); c.shadowColor = 'rgba(0,8,40,0.55)'; c.shadowBlur = 60; c.shadowOffsetX = 14; c.shadowOffsetY = 30; rr(c, x, y, w, h, r); c.fillStyle = fill; c.fill(); c.restore();
+  c.save(); rr(c, x, y, w, h, r); c.clip();
+  const kl = c.createLinearGradient(x, y, x + w * 0.6, y + h); kl.addColorStop(0, fill === '#fff' ? 'rgba(255,255,255,0)' : 'rgba(140,180,255,0.10)'); kl.addColorStop(1, 'rgba(4,29,79,0.025)'); c.fillStyle = kl; c.fillRect(x, y, w, h);   // key light from top-left
+  const sp = prog(SLT, 0.5, 1.6); if (sp > 0 && sp < 1) { const sx = lerp(x - 400, x + w + 400, inOutCubic(sp)); const g = c.createLinearGradient(sx - 160, y, sx + 160, y + h * 0.4);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, fill === '#fff' ? 'rgba(0,210,238,0.10)' : 'rgba(255,255,255,0.08)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(x, y, w, h); }   // light sweep as it lands
+  c.restore();
+  c.save(); rr(c, x + 0.5, y + 0.5, w - 1, h - 1, r); const e = c.createLinearGradient(x, y, x + w, y + h); e.addColorStop(0, 'rgba(255,255,255,0.9)'); e.addColorStop(0.35, 'rgba(255,255,255,0)'); c.strokeStyle = e; c.lineWidth = 2; c.stroke(); c.restore();
+}
+function text(c, s, x, y, { size = 32, weight = 500, col = '#fff', align = 'left', font = FONT, ls = 0 } = {}) {
+  c.font = `${weight} ${size}px ${font}`; c.fillStyle = col; c.textAlign = align; c.textBaseline = 'alphabetic'; c.letterSpacing = ls + 'px'; c.fillText(s, x, y); c.letterSpacing = '0px';
+}
+// words fade up from blurred to sharp with a small rise; a soft gradient on the lower half of the letters
+function words(c, s, x, y, lt, t0, { size = 60, weight = 600, col = '#fff', col2 = MUTED, align = 'center', stagger = 0.07, dur = 0.55, ls = -1.5 } = {}) {
+  c.save(); c.font = `${weight} ${size}px ${FONT}`; c.letterSpacing = ls + 'px'; c.textBaseline = 'alphabetic';
+  const ws = s.split(' '), sp = c.measureText(' ').width, wd = ws.map(w => c.measureText(w).width), total = wd.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
+  let cx = align === 'center' ? x - total / 2 : x;
+  const g = c.createLinearGradient(0, y - size * 0.75, 0, y + size * 0.1); g.addColorStop(0, col); g.addColorStop(0.5, col); g.addColorStop(1, col2);
+  ws.forEach((w, i) => { const e = outCubic(prog(lt, t0 + i * stagger, t0 + i * stagger + dur));
+    if (e > 0.001) { c.globalAlpha = e; c.filter = e < 0.99 ? `blur(${(1 - e) * 10}px)` : 'none'; c.fillStyle = g; c.textAlign = 'left'; c.fillText(w, cx, y + (1 - e) * size * 0.35); }
+    cx += wd[i] + sp; });
+  c.restore();
+}
+function pill(c, s, x, y, bg, fg, size = 24) { c.font = `700 ${size}px ${FONT}`; const w = c.measureText(s).width + size * 1.2; rr(c, x, y, w, size * 1.6, size * 0.8); c.fillStyle = bg; c.fill(); text(c, s, x + size * 0.6, y + size * 1.13, { size, weight: 700, col: fg }); return w; }
+// element entrance: blur-to-sharp + small scale, around its own centre
+function enter(c, lt, t0, cx, cy, fn) { const e = outQuint(prog(lt, t0, t0 + 0.8)); if (e <= 0) return; c.save(); c.globalAlpha *= e; if (e < 0.99) c.filter = `blur(${(1 - e) * 14}px)`;
+  c.translate(cx, cy); c.scale(lerp(0.94, 1, e), lerp(0.94, 1, e)); c.translate(-cx, -cy); fn(); c.restore(); }
+
+// ---- shots: draw(c, lt) at world origin of P[k]; focus rect (for the cyan bracket corner) in local coords ----
+const SHOTS = [
+  { focus: [-470, -330, 940, 250], draw(c, lt) {   // 1. HOOK: 1 in 2
+      const e = outQuint(prog(lt, 0.15, 1.1)); if (e > 0) { c.save(); c.globalAlpha = e; c.filter = e < .99 ? `blur(${(1 - e) * 22}px)` : 'none'; const s = lerp(1.35, 1, e); c.translate(0, -205 + HOOKY(lt)); c.scale(s, s);
+        c.font = `800 250px ${FONT}`; c.letterSpacing = '-10px'; c.textBaseline = 'alphabetic'; const a = '1 ', b = 'in', d = ' 2'; const wa = c.measureText(a).width, wb = c.measureText(b).width, wd = c.measureText(d).width, x0 = -(wa + wb + wd) / 2;
+        const g = c.createLinearGradient(0, -190, 0, 0); g.addColorStop(0, '#fff'); g.addColorStop(0.6, '#fff'); g.addColorStop(1, MUTED);
+        c.fillStyle = g; c.fillText(a, x0, 80); c.fillStyle = CY; c.fillText(b, x0 + wa, 80); c.fillStyle = g; c.fillText(d, x0 + wa + wb, 80); c.restore(); }
+      words(c, 'tech job posts now demand AI skills', 0, -50 + HOOKY(lt), lt, 0.9, { size: 52, weight: 600, stagger: 0.06 });
+      enter(c, lt, 1.75, 0, 120, () => { card(c, -430, 20, 860, 230);
+        text(c, 'Senior Software Engineer', -385, 78, { size: 32, weight: 700, col: DEEP }); pill(c, 'Full-time · US', 200, 50, '#eef2fa', '#33476e', 20);
+        text(c, 'Requirements', -385, 122, { size: 19, weight: 700, col: '#8c97ad', ls: 2 });
+        text(c, '•  5+ yrs building distributed systems', -385, 160, { size: 24, col: '#3a4a6b' });
+        const h = outCubic(prog(lt, 2.3, 2.9)); c.font = `700 24px ${FONT}`; const tw = c.measureText('•  AI / LLM skills required').width;
+        if (h > 0) { rr(c, -393, 176, (tw + 20) * h, 40, 8); c.fillStyle = 'rgba(0,210,238,0.28)'; c.fill(); }
+        text(c, '•  AI / LLM skills required', -385, 205, { size: 24, weight: h > 0.5 ? 700 : 400, col: h > 0.5 ? DEEP : '#3a4a6b' }); }); } },
+  { focus: [-380, -210, 760, 330], draw(c, lt) {   // 2. HOOK: is your résumé ready?
+      enter(c, lt, -0.3, 0, -45, () => { card(c, -380, -210, 760, 330);
+        text(c, 'Résumé', -330, -140, { size: 40, weight: 700, col: DEEP });
+        text(c, 'Senior Software Engineer  ·  8 yrs', -330, -92, { size: 27, col: '#3a4a6b' });
+        rr(c, -330, -66, 660, 2, 1); c.fillStyle = '#e4e9f3'; c.fill();
+        text(c, 'SKILLS', -330, -22, { size: 19, weight: 700, col: '#8c97ad', ls: 2 });
+        let x = -330; ['Java', 'AWS', 'Kafka', 'SQL'].forEach((s, i) => { const d = prog(lt, 0.3 + i * 0.15, 0.7 + i * 0.15); c.save(); c.globalAlpha = lerp(1, 0.28, d); x += pill(c, s, x, 6, '#eef2fa', '#33476e', 24) + 14; c.restore(); });
+        const blink = (Math.floor(lt * 2.6) % 2 === 0) && lt > 0.9 ? 1 : 0; c.fillStyle = CY; c.globalAlpha = blink; c.fillRect(x + 4, 8, 5, 38); });
+      words(c, 'Is your résumé ready?', 0, 230, lt, 0.05, { size: 72 }); } },
+  { focus: [-450, -250, 900, 260], draw(c, lt) {   // 3. brand reveal: Interview Kickstart is now Dexity
+      words(c, 'Interview Kickstart is now', 0, -290, lt, 0.0, { size: 40, weight: 500, col: MUTED, col2: MUTED });
+      enter(c, lt, -0.3, 0, -120, () => { const f = inOutCubic(prog(lt, 1.0, 1.7)), sx = Math.abs(Math.cos(f * Math.PI)), back = f > 0.5;
+        c.save(); c.translate(0, -120); c.scale(Math.max(0.02, sx), 1); card(c, -450, -130, 900, 260, '#fff', 28);
+        const im = back ? DXNAVY : IK; if (im) { const h = back ? 120 : 110, w = h * im.width / im.height; c.drawImage(im, -w / 2, -h / 2, w, h); } c.restore(); });
+      ['Engineers', 'Managers', 'Data pros'].forEach((s, i) => enter(c, lt, 2.4 + i * 0.2, -260 + i * 260, 128, () => { c.font = `600 30px ${FONT}`; const w = c.measureText(s).width + 52; rr(c, -260 + i * 260 - w / 2, 90, w, 64, 32); c.fillStyle = 'rgba(255,255,255,0.10)'; c.fill(); c.strokeStyle = 'rgba(188,212,247,0.45)'; c.lineWidth = 2; c.stroke(); text(c, s, -260 + i * 260, 133, { size: 30, weight: 600, align: 'center' }); }));
+      words(c, 'Live. Mentor-led. Career acceleration.', 0, 270, lt, 3.2, { size: 56 }); } },
+  { focus: [60, -220, 700, 470], draw(c, lt) {   // 4. two goals: the programs
+      words(c, 'Two goals. The right program for each.', 0, -290, lt, 0.0, { size: 56 });
+      const col = (x, t0, aim, title, sub, progs) => { enter(c, lt, t0, x + 350, 10, () => {
+          rr(c, x, -220, 700, 470, 26); c.fillStyle = 'rgba(255,255,255,0.07)'; c.fill(); c.strokeStyle = 'rgba(188,212,247,0.35)'; c.lineWidth = 2; c.stroke();
+          text(c, aim, x + 36, -170, { size: 19, weight: 700, col: CY, ls: 3 }); text(c, title, x + 36, -118, { size: 44, weight: 700, ls: -1 }); text(c, sub, x + 36, -80, { size: 22, col: MUTED }); });
+        progs.forEach(([n, tag], i) => enter(c, lt, t0 + 0.5 + i * 0.25, x + 350, -10 + i * 92, () => { card(c, x + 30, -50 + i * 92, 640, 78, '#fff', 16);
+          text(c, n, x + 56, -2 + i * 92, { size: 27, weight: 700, col: DEEP, ls: -0.4 }); c.font = `700 18px ${FONT}`; const tw = c.measureText(tag).width + 22; pill(c, tag, x + 650 - tw - 18, -35 + i * 92, tag.startsWith('Fastest') ? '#e8f6ee' : '#ede9fe', tag.startsWith('Fastest') ? '#1d7a3a' : VIO, 18); })); };
+      col(-760, 0.4, 'AIM 1', 'Get a job', 'Stay in your domain, add the AI edge.', [['Interview Prep, with an AI Edge', '18+ domains']]);
+      enter(c, lt, 1.0, -410, 120, () => { wrap(c, 'Domain-specific interview prep across 18+ domains, IC to director, now with a hands-on AI edge.', 600, `500 24px ${FONT}`).forEach((l, j) => text(c, l, -724, 90 + j * 34, { size: 24, col: MUTED })); });
+      col(60, 1.2, 'AIM 2', 'Switch to AI', 'Move into AI and frontier roles.', [['AI Upskill', 'Hands-on'], ['Forward Deployed Engineer', 'Fastest-rising 2026'], ['Deep AI/ML', 'Deepest path']]); } },
+  { focus: [-760, -150, 1520, 340], draw(c, lt) {   // NEW: taught by practitioners (real instructors from dexity.com)
+      words(c, 'Taught by practitioners.', 0, -215, lt, 0.1, { size: 64 });
+      words(c, 'OpenAI · Anthropic · Meta · Google · Microsoft · NVIDIA', 0, 360, lt, 3.2, { size: 30, weight: 600, col: '#fff', col2: MUTED, stagger: 0.06, ls: 0 });
+      MENTORS.forEach(([f, name, co], i) => { const col = i % 5, row = Math.floor(i / 5), x = -760 + col * 312, y = -150 + row * 180;
+        enter(c, lt, 0.35 + i * 0.12, x + 150, y + 80, () => { card(c, x, y, 296, 160, '#fff', 20);
+          const im = MENT[i]; c.save(); c.beginPath(); c.arc(x + 62, y + 80, 42, 0, 7); c.clip(); if (im) c.drawImage(im, x + 20, y + 38, 84, 84); c.restore();
+          c.beginPath(); c.arc(x + 62, y + 80, 42, 0, 7); c.strokeStyle = '#e4e9f3'; c.lineWidth = 2; c.stroke();
+          c.font = `700 24px ${FONT}`; const two = c.measureText(name).width > 166, nl = two ? name.split(' ') : [name];
+          nl.forEach((w, j) => text(c, w, x + 118, y + (two ? 62 : 74) + j * 27, { size: 24, weight: 700, col: DEEP, ls: -0.3 }));
+          const cl = co.split(' · '), cls = cl.length > 2 ? [cl.slice(0, 2).join(' · '), cl[2]] : [co];
+          cls.forEach((w, j) => text(c, w, x + 118, y + (two ? 118 : 104) + j * 22 - (two && cls.length > 1 ? 8 : 0), { size: 18, weight: 500, col: '#4a5b80' })); }); });
+      words(c, '700+ FAANG+ INSTRUCTORS & MENTORS', 0, 285, lt, 2.6, { size: 30, weight: 600, col: MUTED, col2: MUTED, ls: 4, stagger: 0.05 }); } },
+  { focus: [80, -230, 660, 400], draw(c, lt) {   // 6. build + mock interviews
+      enter(c, lt, -0.35, -390, -30, () => { card(c, -740, -230, 700, 400, '#0b1533');
+        rr(c, -740, -230, 700, 60, [22, 22, 0, 0]); c.fillStyle = '#101d44'; c.fill();
+        ['#ff5f57', '#febc2e', '#28c840'].forEach((col, i) => { c.beginPath(); c.arc(-705 + i * 28, -200, 8, 0, 7); c.fillStyle = col; c.fill(); });
+        text(c, 'project.tsx', -600, -190, { size: 24, font: MONO, col: '#c4b5fd' });
+        const L = [['const', ' agent = createAgent({ tools })'], ['const', ' plan = await agent.plan(task)'], ['await', ' deploy(plan, { evals: true })']];
+        L.forEach(([k, r], i) => { const n = Math.floor(clamp01((lt - 0.3 - i * 0.55) / 0.55) * (k + r).length); const s = (k + r).slice(0, n);
+          text(c, String(i + 1), -705, -110 + i * 56, { size: 24, font: MONO, col: '#3d4f7f' });
+          text(c, s.slice(0, Math.min(n, k.length)), -670, -110 + i * 56, { size: 25, font: MONO, col: '#c084fc' });
+          if (n > k.length) { c.font = `400 25px ${MONO}`; text(c, s.slice(k.length), -670 + c.measureText(k).width, -110 + i * 56, { size: 25, font: MONO, col: '#e6edff' }); } });
+        const sh = outQuint(prog(lt, 2.0, 2.6)); if (sh > 0) { c.save(); c.globalAlpha = sh; pill(c, 'Shipped ✓', -670, 80 + (1 - sh) * 14, '#e8f6ee', '#1d7a3a', 26); c.restore(); } });
+      enter(c, lt, 2.4, 410, -30, () => { card(c, 80, -230, 660, 400);
+        text(c, 'Real & AI mock interviews', 120, -164, { size: 34, weight: 700, col: DEEP, ls: -0.6 });
+        let px = 120; px += pill(c, 'Scored on the rubric', px, -140, '#ede9fe', VIO, 19) + 10; pill(c, '∞ retakes', px, -140, '#e8f6ee', '#1d7a3a', 19);
+        [['Problem solving', 0.86], ['Communication', 0.78], ['System design', 0.72], ['AI fluency', 0.81]].forEach(([s, v], i) => { const y = -50 + i * 56, e = inOutCubic(prog(lt, 2.8 + i * 0.15, 4.6 + i * 0.15));
+          text(c, s, 120, y + 16, { size: 23, col: '#33476e' }); rr(c, 360, y, 330, 14, 7); c.fillStyle = '#ede9fe'; c.fill(); if (e > 0) { rr(c, 360, y, 330 * v * e, 14, 7); c.fillStyle = VIO; c.fill(); } }); });
+      words(c, 'Build real AI. Practice on the real rubric.', 0, 290, lt, 1.0, { size: 54 }); } },
+  { focus: [380, -70, 340, 130], draw(c, lt) {   // 5. through to the offer (timeline)
+      const steps = ['Mentorship', 'Résumé', 'Negotiation', 'Referrals'], xs = [-760, -500, -230, 50];
+      const lit = prog(lt, -0.2, 1.9) * 4;
+      enter(c, lt, -0.4, 0, 0, () => {
+        rr(c, -760, -3, 1140, 6, 3); c.fillStyle = 'rgba(188,212,247,0.25)'; c.fill();
+        rr(c, -760, -3, 1140 * clamp01(lit / 4), 6, 3); c.fillStyle = CY; c.fill();
+        steps.forEach((s, i) => { const on = clamp01(lit - i); c.beginPath(); c.arc(xs[i], 0, 16, 0, 7); c.fillStyle = on > 0.5 ? CY : '#18408f'; c.fill(); c.lineWidth = 3; c.strokeStyle = MUTED; c.stroke();
+          text(c, s, xs[i], -40, { size: 30, weight: 600, col: on > 0.5 ? '#fff' : MUTED, align: 'center' }); });
+        const o = outQuint(prog(lt, 1.7, 2.4)); c.save(); c.globalAlpha = lerp(0.35, 1, o); card(c, 380, -70, 340, 130, '#fff', 20);
+        text(c, 'Offer signed', 550, 0, { size: 38, weight: 700, col: DEEP, align: 'center' }); text(c, '✓', 550, 44, { size: 30, weight: 700, col: '#3AAE5A', align: 'center' }); c.restore(); });
+      words(c, 'Career support, all the way to the offer.', -100, 250, lt, 0.4, { size: 60 }); } },
+  { focus: [-330, -400, 660, 180], draw(c, lt) {   // proof it works
+      const n = Math.round(25000 * outCubic(prog(lt, 0.0, 2.4)) / 10) * 10;
+      enter(c, lt, -0.4, 0, -320, () => { c.font = `700 150px ${FONT}`; c.letterSpacing = '-6px'; const s = n.toLocaleString('en-US'); const w = c.measureText(s + '+').width;
+        const g = c.createLinearGradient(0, -420, 0, -250); g.addColorStop(0, '#fff'); g.addColorStop(0.55, '#fff'); g.addColorStop(1, MUTED);
+        c.fillStyle = g; c.textAlign = 'left'; c.fillText(s, -w / 2, -250); c.fillStyle = CY; c.fillText('+', -w / 2 + c.measureText(s).width, -250); c.letterSpacing = '0px'; });
+      words(c, 'professionals trained since 2014', 0, -190, lt, 0.7, { size: 38, weight: 500, col: MUTED, col2: '#8fa6d6', ls: -0.4 });
+      [['10+ Yrs', 'Upleveling careers'], ['$1.2M', 'Highest offer received by an alum'], ['700+', 'FAANG & Tier-1 mentors'], ['$50K–$200K', 'Salary hike range for candidates', 'who chose to level up']].forEach(([big, l1, l2], i) => {
+        const x = -750 + i * 380; enter(c, lt, 1.6 + i * 0.22, x + 175, -10, () => { card(c, x, -110, 350, 200, '#fff', 22);
+          c.font = `700 56px ${FONT}`; let fs = 56; while (c.measureText(big).width > 310) { fs -= 2; c.font = `700 ${fs}px ${FONT}`; }
+          text(c, big, x + 175, -22, { size: fs, weight: 700, col: DEEP, align: 'center', ls: -1.5 });
+          text(c, l1, x + 175, 22, { size: 20, weight: 500, col: '#4a5b80', align: 'center' }); if (l2) text(c, l2, x + 175, 48, { size: 20, weight: 500, col: '#4a5b80', align: 'center' }); }); });
+      words(c, 'Our alumni now work at', 0, 190, lt, 4.4, { size: 36, weight: 600 });
+      enter(c, lt, 4.9, 0, 285, () => { rr(c, -760, 230, 1520, 112, 56); c.fillStyle = '#fff'; c.fill(); c.save(); rr(c, -760, 230, 1520, 112, 56); c.clip();
+        const off = 30 - 10 * Math.max(0, lt - 4.9); LOGOS.forEach((im, i) => { if (!im) return; const x = -718 + i * 124 + off; const sz = 58; c.drawImage(im, x, 286 - sz / 2, sz, sz); }); c.restore(); }); } },
+  { focus: [-760, -200, 1520, 430], draw(c, lt) {   // 9. alumni: real switches, in their words
+      words(c, 'Real switches, in their words.', 0, -300, lt, 0.0, { size: 56 });
+      words(c, '★ 4.7 Google   ·   ★ 4.8 CourseReport   ·   ★ 4.8 Trustpilot', 0, -238, lt, 0.5, { size: 28, weight: 600, col: '#F5D04E', col2: '#F5D04E', stagger: 0.03, ls: 0 });
+      ALUMNI.forEach(([name, from, to, q], i) => { const x = -760 + i * 515;
+        enter(c, lt, 0.8 + i * 0.3, x + 245, 15, () => { card(c, x, -200, 490, 430, '#fff', 24);
+          const im = LEARN[i]; c.save(); c.beginPath(); c.arc(x + 70, -130, 38, 0, 7); c.clip(); if (im) { const s = 76 / Math.min(im.width, im.height); c.drawImage(im, x + 70 - im.width * s / 2, -130 - im.height * s / 2, im.width * s, im.height * s); } c.restore();
+          text(c, name, x + 126, -138, { size: 27, weight: 700, col: DEEP, ls: -0.4 }); text(c, 'Software Engineer', x + 126, -106, { size: 20, col: '#5a6888' });
+          let px = x + 34; text(c, 'Before', px, -44, { size: 16, weight: 700, col: '#8c97ad', ls: 1.5 }); text(c, from, px, -18, { size: 21, weight: 600, col: '#5a6888' });
+          text(c, '→', x + 238, -26, { size: 30, weight: 700, col: CY, align: 'center' });
+          text(c, 'After', x + 280, -44, { size: 16, weight: 700, col: '#8c97ad', ls: 1.5 }); text(c, to, x + 280, -18, { size: 21, weight: 700, col: '#1d7a3a' });
+          rr(c, x + 34, 6, 422, 2, 1); c.fillStyle = '#e4e9f3'; c.fill();
+          const lines = wrap(c, '“' + q + '”', 410, `500 23px ${FONT}`); lines.forEach((l, j) => text(c, l, x + 34, 52 + j * 33, { size: 23, weight: 500, col: '#26365c' })); }); }); } },
+  { focus: null, draw(c, lt) {   // 7. end card
+      const lw = 880, lh = lw * 168 / 1037;
+      enter(c, lt, -0.2, 0, -120, () => { if (LOGO) c.drawImage(LOGO, -lw / 2, -120 - lh / 2, lw, lh); });
+      words(c, "Accelerate into the AI-era career you're already qualified for.", 0, 80, lt, 0.9, { size: 46, weight: 500, stagger: 0.05, ls: -0.6 });
+      words(c, 'Free · live · seats are limited', 0, 300, lt, 3.0, { size: 30, weight: 600, col: CY, col2: CY, stagger: 0.06, ls: 1 });
+      enter(c, lt, 2.0, 0, 190, () => { c.font = `700 34px ${FONT}`; const a = 'Register for the free live webinar', b = '  ·  dexity.com'; const wa = c.measureText(a).width; c.font = `500 34px ${FONT}`; const wb = c.measureText(b).width; const w = wa + wb + 80;
+        rr(c, -w / 2, 150, w, 84, 42); c.fillStyle = '#fff'; c.fill(); text(c, a, -w / 2 + 40, 204, { size: 34, weight: 700, col: DEEP }); text(c, b, -w / 2 + 40 + wa, 204, { size: 34, weight: 500, col: NAVY }); }); } },
+];
+// end-card target for the bracket: the cyan corner inside the logo (source px 510..548 x, 0..40 y of 1037x168)
+const LOGO_CORNER = (() => { const lw = 880, s = lw / 1037; return [-lw / 2 + 508 * s, -120 - (168 * s) / 2 + 0 * s, 40 * s, 40 * s]; })();
+
+function focusOf(k) { const f = SHOTS[k].focus || LOGO_CORNER; return [P[k][0] + f[0], P[k][1] + f[1], f[2], f[3]]; }
+function bracket(c, t) {   // the cyan corner: rides from one focus corner to the next with the camera's own curve
+  let k = 0, e = 0; for (let i = 1; i < P.length; i++) { if (t >= START[i] - TRAVEL / 2) { k = i - 1; e = inOutCubic(prog(t, START[i] - TRAVEL / 2, START[i] + TRAVEL / 2)); } }
+  if (t >= START[LAST] + TRAVEL / 2) { k = LAST; e = 0; }
+  const a = focusOf(k), b = focusOf(Math.min(k + 1, LAST)); const x = lerp(a[0] + a[2], b[0] + b[2], e), y = lerp(a[1], b[1], e);
+  const last = k === LAST || (k === LAST - 1 && e > 0); const size = last ? lerp(56, 34, e === 0 ? 1 : e) : 56, th = last ? lerp(16, 34 * 0.38, e === 0 ? 1 : e) : 16, off = last ? lerp(22, 0, e === 0 ? 1 : e) : 22;
+  const fade = 1 - prog(t, START[LAST] + 0.5, START[LAST] + 1.1);   // dissolves into the logo's own cyan corner
+  if (fade <= 0) return; c.save(); c.globalAlpha = fade; c.fillStyle = CY; c.shadowColor = 'rgba(0,210,238,0.55)'; c.shadowBlur = 24;
+  const X = x + off, Y = y - off; c.fillRect(X - size, Y, size, th); c.fillRect(X - th, Y, th, size); c.restore();
+}
+
+// background: navy depth with out-of-focus UI shapes (parallax 0.45) and a fine dot grid (parallax 1)
+const BG = Array.from({ length: 46 }, (_, i) => { const r = Math.sin(i * 91.7) * 43758.5; const f = r - Math.floor(r), g = (Math.sin(i * 12.9) * 9e3) % 1;
+  return { x: i * 420 - 600, y: (f - 0.5) * 1500, w: 220 + Math.abs(g) * 380, h: 120 + f * 200, a: 0.05 + Math.abs(g) * 0.07 }; });
+const FG = Array.from({ length: 30 }, (_, i) => { const r = Math.sin(i * 47.3) * 9871.3; const f = r - Math.floor(r); return { x: i * 1400 + f * 600, y: (f > 0.5 ? 1 : -1) * (520 + f * 200), w: 300 + f * 400, h: 160 + f * 160, a: 0.07 + f * 0.05 }; });
+let GRAIN; function grainTile() { GRAIN = document.createElement('canvas'); GRAIN.width = GRAIN.height = 512; const g = GRAIN.getContext('2d'), d = g.createImageData(512, 512); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }
+let BGCAN; function bgLayer() { grainTile(); BGCAN = document.createElement('canvas'); BGCAN.width = 20800 * 0.25; BGCAN.height = 2400 * 0.25; const b = BGCAN.getContext('2d'); b.scale(0.25, 0.25); b.translate(600, 1200);
+  BG.forEach(o => { b.fillStyle = `rgba(188,212,247,${o.a})`; b.beginPath(); b.roundRect(o.x, o.y, o.w, o.h, 24); b.fill(); }); }
+
+function render(t) {
+  const cam = camAt(t), z = cam.z * SCALE;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createRadialGradient(cv.width / 2, cv.height * 0.45, 0, cv.width / 2, cv.height * 0.45, cv.width * 0.75);
+  g.addColorStop(0, '#0b3c9c'); g.addColorStop(0.55, NAVY); g.addColorStop(1, DEEP); ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+  // far layer, out of focus
+  ctx.save(); ctx.filter = `blur(${18 * SCALE}px)`; ctx.setTransform(z * 1.1, 0, 0, z * 1.1, cv.width / 2 - (cam.x * 0.45 + 600) * z * 1.1, cv.height / 2 - (cam.y * 0.45 + 1200) * z * 1.1); ctx.drawImage(BGCAN, 0, 0, 20800, 2400); ctx.restore();
+  // world
+  ctx.setTransform(z, 0, 0, z, cv.width / 2 - cam.x * z, cv.height / 2 - cam.y * z);
+  ctx.save(); ctx.fillStyle = 'rgba(188,212,247,0.10)'; const gx = 80, x0 = Math.floor((cam.x - 1100) / gx) * gx, y0 = Math.floor((cam.y - 700) / gx) * gx;
+  for (let x = x0; x < cam.x + 1100; x += gx) for (let y = y0; y < cam.y + 700; y += gx) ctx.fillRect(x - 2, y - 2, 4, 4); ctx.restore();
+  const cur = shotOf(t);
+  for (let k = Math.max(0, cur - 1); k <= Math.min(LAST, cur + 1); k++) { const lt = t - START[k]; if (lt < -TRAVEL) continue;
+    ctx.save(); ctx.translate(P[k][0], P[k][1]); const away = k < cur ? 1 - 0.6 * prog(t, START[k + 1] - TRAVEL / 2, START[k + 1] + TRAVEL / 2) : 1; ctx.globalAlpha = away; SLT = lt; SHOTS[k].draw(ctx, lt); ctx.restore(); }
+  bracket(ctx, t);
+  // foreground out-of-focus shapes (parallax 1.7): depth in front of the cards
+  ctx.save(); ctx.filter = `blur(${34 * SCALE}px)`; ctx.setTransform(z * 1.25, 0, 0, z * 1.25, cv.width / 2 - cam.x * 1.7 * z * 1.25, cv.height / 2 - cam.y * 0.4 * z * 1.25);
+  FG.forEach(o => { const sx = o.x - cam.x * 1.7; if (Math.abs(o.x - cam.x * 1.7) > 2400) return; ctx.fillStyle = `rgba(188,212,247,${o.a})`; ctx.beginPath(); ctx.roundRect(o.x, o.y, o.w, o.h, 30); ctx.fill(); }); ctx.restore();
+  // vignette
+  ctx.setTransform(1, 0, 0, 1, 0, 0); const vg = ctx.createRadialGradient(cv.width / 2, cv.height / 2, cv.height * 0.45, cv.width / 2, cv.height / 2, cv.width * 0.72); vg.addColorStop(0, 'rgba(2,10,35,0)'); vg.addColorStop(1, 'rgba(2,10,35,0.55)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, cv.width, cv.height);
+  // brand bug, bottom-right, whole video except the end card (the end card is the logo itself)
+  const bugA = 1 - prog(t, START[LAST] - 0.6, START[LAST]); if (LOGO && bugA > 0) { ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0); ctx.globalAlpha = 0.9 * bugA; const bh = 42; ctx.drawImage(LOGO, W - 56 - bh * 1037 / 168, H - 44 - bh, bh * 1037 / 168, bh); ctx.globalAlpha = 1; }
+  // film grain: a fixed noise tile, offset per frame
+  if (GRAIN) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.save(); ctx.globalAlpha = 0.06; ctx.globalCompositeOperation = 'overlay'; const fr = Math.floor(t * 25), ox = (fr * 197) % 256, oy = (fr * 131) % 256;
+    ctx.fillStyle = ctx.createPattern(GRAIN, 'repeat'); ctx.translate(-ox, -oy); ctx.fillRect(0, 0, cv.width + 256, cv.height + 256); ctx.restore(); }
+  // fade from / to black at the very ends
+  ctx.setTransform(1, 0, 0, 1, 0, 0); const fb = Math.max(1 - prog(t, 0, 0.5), prog(t, END - 0.6, END)); if (fb > 0) { ctx.fillStyle = `rgba(2,10,30,${fb})`; ctx.fillRect(0, 0, cv.width, cv.height); }
+}
+let ACC; const FPS = 25;
+function renderMB(t) { const inTravel = START.some((s0, k) => k > 0 && t > s0 - TRAVEL / 2 - 0.05 && t < s0 + TRAVEL / 2 + 0.05);
+  if (!inTravel) return render(t); if (!ACC) { ACC = document.createElement('canvas'); ACC.width = cv.width; ACC.height = cv.height; } const a = ACC.getContext('2d'), N = 8;
+  for (let i = 0; i < N; i++) { render(t + (i / (N - 1) - 0.5) * (0.5 / FPS)); a.globalAlpha = 1 / (i + 1); a.drawImage(cv, 0, 0); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(ACC, 0, 0); }
+window.TOTAL = END; window.renderAt = t => renderMB(t);
+window.ready = Promise.all([img('assets/logo-white.webp'), img('assets/mark.svg'), Promise.all(MENTORS.map(m => img(`assets/mentors/mentor-${m[0]}.webp`))), Promise.all(LOGO_FILES.map(f => img(`assets/logos/logo-${f}.svg`))), Promise.all(LEARNER_FILES.map(f => img(`assets/learners/learner-${f}.webp`))), img('assets/ik-logo-dark.webp'), img('assets/dexity-logo-navy.webp')]).then(([l, m, ms, ls, lr, ik, dn]) => { LOGO = l; MARK = m; MENT = ms; LOGOS = ls; LEARN = lr; IK = ik; DXNAVY = dn; bgLayer();
+  if (q.has('t')) render(parseFloat(q.get('t'))); else (function tick(n) { render((n / 1000) % END); requestAnimationFrame(tick); })(0); return true; });
+</script></body></html>

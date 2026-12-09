@@ -1,0 +1,1187 @@
+{
+ "title": "Harness engineering in Claude",
+ "slug": "harness-engineering",
+ "topic": "Harness engineering for Claude agents: the loop, tools, context, guardrails, and Anthropic's long-running agent harness",
+ "source": "own-script",
+ "region": "us",
+ "music_mood": "tech",
+ "hosts": [
+  "david"
+ ],
+ "hook_pattern": "story",
+ "hook_candidates": {
+  "en": [
+   {
+    "hook": "Same Claude model, two agents. One quits halfway. The other ships the whole app.",
+    "format": "contrast",
+    "fit": 9
+   },
+   {
+    "hook": "Your agent isn't dumb. Its harness is.",
+    "format": "bold-claim",
+    "fit": 8
+   },
+   {
+    "hook": "Why does your AI agent say done when nothing works?",
+    "format": "question",
+    "fit": 8
+   },
+   {
+    "hook": "Anthropic's agents kept declaring victory early. Here's how they fixed it.",
+    "format": "story",
+    "fit": 8
+   }
+  ]
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "role": "hook",
+   "narration": {
+    "en": "Anthropic's agents kept declaring victory early. Here's how they fixed it. The model was fine. The harness wasn't."
+   },
+   "headline": {
+    "en": "*Done!* …it wasn't"
+   },
+   "af": {
+    "kicker": "harness engineering",
+    "run": "chat-app-clone",
+    "c": "red",
+    "blocks": [
+     {
+      "kind": "floor",
+      "cue": 0,
+      "lead": {
+       "id": "solo",
+       "name": "Coding agent",
+       "model": "one long session",
+       "c": "lead",
+       "icon": "bot",
+       "max": 200000,
+       "ctx": [
+        {
+         "cue": 0,
+         "v": 0.1
+        },
+        {
+         "cue": "declaring",
+         "v": 0.6,
+         "d": 2
+        },
+        {
+         "cue": "model",
+         "v": 0.95,
+         "d": 2
+        }
+       ],
+       "status": [
+        {
+         "cue": 0,
+         "s": "working"
+        },
+        {
+         "cue": "victory",
+         "s": "done"
+        },
+        {
+         "cue": "model",
+         "s": "broken"
+        }
+       ],
+       "lines": [
+        {
+         "cue": 0.2,
+         "k": "call",
+         "text": "write_file(\"src/app.tsx\")"
+        },
+        {
+         "cue": "agents",
+         "k": "call",
+         "text": "write_file(\"src/chat.tsx\")"
+        },
+        {
+         "cue": "kept",
+         "k": "call",
+         "text": "write_file(\"src/api.ts\")"
+        },
+        {
+         "cue": "declaring",
+         "k": "warn",
+         "text": "context 90% · compacting"
+        },
+        {
+         "cue": "victory",
+         "k": "out",
+         "text": "Done! The app is complete."
+        },
+        {
+         "cue": "fixed",
+         "k": "call",
+         "text": "npm run test:e2e"
+        }
+       ]
+      },
+      "y": 0,
+      "h": 600,
+      "pre": true
+     },
+     {
+      "kind": "table",
+      "cue": 0.3,
+      "y": 640,
+      "h": 420,
+      "head": [
+       "e2e test",
+       "result"
+      ],
+      "rows": [
+       {
+        "cue": "fixed",
+        "cells": [
+         "chat › send a message",
+         "failed"
+        ],
+        "bad": [
+         1
+        ],
+        "badCue": "model"
+       },
+       {
+        "cue": "model",
+        "cells": [
+         "sidebar › new chat",
+         "failed"
+        ],
+        "bad": [
+         1
+        ],
+        "badCue": "fine"
+       },
+       {
+        "cue": "fine",
+        "cells": [
+         "reply › streams in",
+         "failed"
+        ],
+        "bad": [
+         1
+        ],
+        "badCue": "harness"
+       }
+      ],
+      "stamp": {
+       "cue": "harness",
+       "text": "NOT DONE"
+      }
+     }
+    ],
+    "meter": [
+     {
+      "cue": 0,
+      "agents": 1,
+      "tokens": 8000,
+      "cost": 0.1,
+      "d": 0.5
+     },
+     {
+      "cue": "victory",
+      "tokens": 150000,
+      "cost": 2.1,
+      "d": 3
+     }
+    ],
+    "act": [
+     {
+      "cue": 0,
+      "lane": 0,
+      "label": "coding agent",
+      "c": "lead"
+     }
+    ]
+   }
+  },
+  {
+   "id": "what",
+   "role": "problem",
+   "narration": {
+    "en": "A harness is everything around the model: the loop, the tools, the context, the guardrails."
+   },
+   "headline": {
+    "en": "What is a *harness?*"
+   },
+   "af": {
+    "kicker": "the idea",
+    "c": "violet",
+    "blocks": [
+     {
+      "kind": "topo",
+      "cue": 0,
+      "nodes": [
+       {
+        "id": "m",
+        "label": "Claude",
+        "sub": "the model: thinks",
+        "x": 500,
+        "y": 480,
+        "w": 460,
+        "c": "violet",
+        "icon": "brain",
+        "cue": 0.2,
+        "hot": [
+         {
+          "cue": "model",
+          "until": "loop"
+         }
+        ],
+        "h": 190
+       },
+       {
+        "id": "l",
+        "label": "Loop",
+        "sub": "call → tool → result",
+        "x": 260,
+        "y": 150,
+        "w": 440,
+        "c": "lead",
+        "icon": "repeat",
+        "cue": 0.4,
+        "hot": [
+         {
+          "cue": "loop",
+          "until": "tools"
+         }
+        ],
+        "h": 170
+       },
+       {
+        "id": "t",
+        "label": "Tools",
+        "sub": "bash · edit · browser",
+        "x": 740,
+        "y": 150,
+        "w": 440,
+        "c": "teal",
+        "icon": "wrench",
+        "cue": 0.8,
+        "hot": [
+         {
+          "cue": "tools",
+          "until": "context"
+         }
+        ],
+        "h": 170
+       },
+       {
+        "id": "cx",
+        "label": "Context",
+        "sub": "what it sees",
+        "x": 260,
+        "y": 800,
+        "w": 440,
+        "c": "amber",
+        "icon": "layers",
+        "cue": 1.2,
+        "hot": [
+         {
+          "cue": "context",
+          "until": "guardrails"
+         }
+        ],
+        "h": 170
+       },
+       {
+        "id": "g",
+        "label": "Guardrails",
+        "sub": "permissions · tests",
+        "x": 740,
+        "y": 800,
+        "w": 440,
+        "c": "green",
+        "icon": "shield-check",
+        "cue": 1.6,
+        "hot": [
+         {
+          "cue": "guardrails"
+         }
+        ],
+        "h": 170
+       }
+      ],
+      "edges": [
+       {
+        "id": "e1",
+        "a": "l",
+        "b": "m",
+        "cue": 0.5,
+        "c": "lead"
+       },
+       {
+        "id": "e2",
+        "a": "t",
+        "b": "m",
+        "cue": 0.9,
+        "c": "teal"
+       },
+       {
+        "id": "e3",
+        "a": "cx",
+        "b": "m",
+        "cue": 1.3,
+        "c": "amber"
+       },
+       {
+        "id": "e4",
+        "a": "g",
+        "b": "m",
+        "cue": 1.7,
+        "c": "green"
+       }
+      ],
+      "pulses": [
+       {
+        "cue": "loop",
+        "every": 0.5,
+        "edges": [
+         "e1",
+         "e2",
+         "e3",
+         "e4"
+        ],
+        "alt": true,
+        "dur": 0.8
+       }
+      ],
+      "badges": []
+     }
+    ],
+    "act": [
+     {
+      "cue": 0,
+      "lane": 0,
+      "label": "model",
+      "c": "violet"
+     },
+     {
+      "cue": "loop",
+      "lane": 1,
+      "label": "harness",
+      "c": "lead"
+     }
+    ],
+    "cam": [
+     {
+      "cue": 0,
+      "z": 1.12,
+      "d": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "loop",
+   "role": "payoff",
+   "narration": {
+    "en": "At its core, it's a loop. Claude asks for a tool, your code runs it, the result goes back, until it stops asking."
+   },
+   "headline": {
+    "en": "The core: an *agent loop*"
+   },
+   "af": {
+    "kicker": "the loop",
+    "c": "lead",
+    "blocks": [
+     {
+      "kind": "code",
+      "cue": 0.2,
+      "file": "agent_loop.py",
+      "cps": 150,
+      "lines": [
+       "while True:",
+       "    resp = client.messages.create(",
+       "        model=\"claude-opus-4-5\", tools=TOOLS,",
+       "        messages=msgs, max_tokens=4096)",
+       "    msgs.append({\"role\": \"assistant\",",
+       "                 \"content\": resp.content})",
+       "    if resp.stop_reason != \"tool_use\":",
+       "        break",
+       "    results = [run_tool(b) for b in resp.content",
+       "               if b.type == \"tool_use\"]",
+       "    msgs.append({\"role\": \"user\", \"content\": results})"
+      ],
+      "lit": [
+       {
+        "lines": [
+         1,
+         2,
+         3
+        ],
+        "cue": "asks",
+        "until": "code"
+       },
+       {
+        "lines": [
+         8,
+         9,
+         10
+        ],
+        "cue": "code",
+        "until": "result"
+       },
+       {
+        "lines": [
+         10
+        ],
+        "cue": "result",
+        "until": "until"
+       },
+       {
+        "lines": [
+         6,
+         7
+        ],
+        "cue": "until"
+       }
+      ],
+      "term": {
+       "cue": 0.4,
+       "cmd": "python agent_loop.py",
+       "out": [
+        {
+         "cue": "runs",
+         "text": "→ tool_use  bash \"ls src/\""
+        },
+        {
+         "cue": "result",
+         "text": "← tool_result  app.tsx api.ts"
+        },
+        {
+         "cue": "goes",
+         "text": "→ tool_use  edit src/api.ts"
+        },
+        {
+         "cue": "until",
+         "text": "← tool_result  ok"
+        },
+        {
+         "cue": "stops",
+         "text": "stop_reason: end_turn",
+         "c": "green"
+        }
+       ]
+      }
+     }
+    ],
+    "act": [
+     {
+      "cue": "asks",
+      "lane": 0,
+      "label": "model",
+      "c": "violet",
+      "until": "code"
+     },
+     {
+      "cue": "code",
+      "lane": 1,
+      "label": "tool",
+      "c": "teal",
+      "until": "result"
+     },
+     {
+      "cue": "result",
+      "lane": 0,
+      "label": "model",
+      "c": "violet",
+      "until": "stops"
+     }
+    ]
+   }
+  },
+  {
+   "id": "fail",
+   "role": "problem",
+   "narration": {
+    "en": "Give it a chat app with over two hundred features. It tries to one-shot everything, fills its context, and calls it done."
+   },
+   "headline": {
+    "en": "Where agents *break*"
+   },
+   "af": {
+    "kicker": "the problem",
+    "c": "red",
+    "blocks": [
+     {
+      "kind": "floor",
+      "cue": 0,
+      "lead": {
+       "id": "solo2",
+       "name": "Coding agent",
+       "model": "200+ features · one session",
+       "c": "lead",
+       "icon": "bot",
+       "max": 200000,
+       "ctx": [
+        {
+         "cue": 0,
+         "v": 0.2
+        },
+        {
+         "cue": "one",
+         "v": 0.7,
+         "d": 2
+        },
+        {
+         "cue": "fills",
+         "v": 0.98,
+         "d": 1.5
+        }
+       ],
+       "status": [
+        {
+         "cue": 0,
+         "s": "working"
+        },
+        {
+         "cue": "fills",
+         "s": "full"
+        },
+        {
+         "cue": "done",
+         "s": "done?"
+        }
+       ],
+       "lines": [
+        {
+         "cue": "hundred",
+         "k": "note",
+         "text": "plan: build all 200+ features now"
+        },
+        {
+         "cue": "tries",
+         "k": "call",
+         "text": "write_file × 38"
+        },
+        {
+         "cue": "one",
+         "k": "call",
+         "text": "write_file × 61"
+        },
+        {
+         "cue": "fills",
+         "k": "warn",
+         "text": "context window full"
+        },
+        {
+         "cue": "calls",
+         "k": "out",
+         "text": "All features implemented!"
+        },
+        {
+         "cue": "done",
+         "k": "err",
+         "text": "0 features tested end to end"
+        }
+       ],
+       "flags": [
+        {
+         "cue": "fills",
+         "text": "CONTEXT 98%"
+        }
+       ]
+      },
+      "y": 0,
+      "h": 620
+     },
+     {
+      "kind": "list",
+      "cue": 0.3,
+      "y": 660,
+      "h": 400,
+      "items": [
+       {
+        "cue": "one",
+        "icon": "zap",
+        "text": "One-shotting",
+        "sub": "everything at once",
+        "c": "red",
+        "fs": 30
+       },
+       {
+        "cue": "fills",
+        "icon": "gauge",
+        "text": "Context runs out",
+        "sub": "mid-feature",
+        "c": "amber",
+        "fs": 30
+       },
+       {
+        "cue": "calls",
+        "icon": "flag",
+        "text": "Victory, too early",
+        "sub": "\"done\" with nothing tested",
+        "c": "rose",
+        "fs": 30
+       }
+      ]
+     }
+    ],
+    "meter": [
+     {
+      "cue": "tries",
+      "tokens": 400000,
+      "cost": 6.0,
+      "d": 4
+     }
+    ],
+    "act": [
+     {
+      "cue": 0,
+      "lane": 0,
+      "label": "one-shot attempt",
+      "c": "red"
+     }
+    ]
+   }
+  },
+  {
+   "id": "init",
+   "role": "payoff",
+   "narration": {
+    "en": "The fix: a setup session writes an init script, a progress file, and a feature list, all marked failing."
+   },
+   "headline": {
+    "en": "Fix 1 · A *setup* session"
+   },
+   "af": {
+    "kicker": "the fix",
+    "c": "green",
+    "blocks": [
+     {
+      "kind": "code",
+      "cue": 0.2,
+      "file": "feature_list.json",
+      "cps": 150,
+      "lines": [
+       "[",
+       "  {",
+       "    \"description\": \"User can start a new chat\",",
+       "    \"steps\": [\"Click New chat\", \"Type a message\"],",
+       "    \"passes\": false",
+       "  },",
+       "  {",
+       "    \"description\": \"Reply streams in as it's written\",",
+       "    \"passes\": false",
+       "  }",
+       "]"
+      ],
+      "lit": [
+       {
+        "lines": [
+         4,
+         8
+        ],
+        "cue": "failing"
+       }
+      ],
+      "y": 0,
+      "h": 600
+     },
+     {
+      "kind": "list",
+      "cue": 0.3,
+      "y": 640,
+      "h": 420,
+      "items": [
+       {
+        "cue": "init",
+        "icon": "terminal",
+        "text": "init.sh",
+        "sub": "starts the dev server",
+        "c": "green",
+        "fs": 30
+       },
+       {
+        "cue": "progress",
+        "icon": "notebook-pen",
+        "text": "claude-progress.txt",
+        "sub": "notes for the next session",
+        "c": "teal",
+        "fs": 30
+       },
+       {
+        "cue": "feature",
+        "icon": "list-checks",
+        "text": "feature_list.json",
+        "sub": "every feature: passes false",
+        "c": "amber",
+        "fs": 30
+       }
+      ]
+     }
+    ],
+    "act": [
+     {
+      "cue": "setup",
+      "lane": 0,
+      "label": "setup session",
+      "c": "green"
+     }
+    ]
+   }
+  },
+  {
+   "id": "session",
+   "role": "payoff",
+   "narration": {
+    "en": "Every later session builds one feature, tests it in a real browser, flips it to passing, and commits."
+   },
+   "headline": {
+    "en": "Fix 2 · *One feature* per session"
+   },
+   "af": {
+    "kicker": "the fix",
+    "c": "teal",
+    "blocks": [
+     {
+      "kind": "table",
+      "cue": 0.1,
+      "y": 20,
+      "h": 330,
+      "head": [
+       "feature",
+       "passes"
+      ],
+      "rows": [
+       {
+        "cue": 0.2,
+        "cells": [
+         "Start a new chat",
+         "false"
+        ]
+       },
+       {
+        "cue": 0.3,
+        "cells": [
+         "Stream the reply",
+         "false"
+        ]
+       },
+       {
+        "cue": 0.4,
+        "cells": [
+         "List conversations",
+         "false"
+        ]
+       }
+      ],
+      "stamp": {
+       "cue": "passing",
+       "text": "1 FEATURE PER SESSION"
+      }
+     },
+     {
+      "kind": "floor",
+      "cue": "builds",
+      "y": 380,
+      "h": 680,
+      "lead": {
+       "id": "s2",
+       "name": "Session 2",
+       "model": "fresh context",
+       "c": "teal",
+       "icon": "bot",
+       "max": 200000,
+       "ctx": [
+        {
+         "cue": "builds",
+         "v": 0.15
+        },
+        {
+         "cue": "commits",
+         "v": 0.35,
+         "d": 2
+        }
+       ],
+       "status": [
+        {
+         "cue": "builds",
+         "s": "working"
+        },
+        {
+         "cue": "commits",
+         "s": "done"
+        }
+       ],
+       "lines": [
+        {
+         "cue": "builds",
+         "k": "call",
+         "text": "read claude-progress.txt"
+        },
+        {
+         "cue": "feature",
+         "k": "call",
+         "text": "build: start a new chat"
+        },
+        {
+         "cue": "tests",
+         "k": "call",
+         "text": "browser: click New chat"
+        },
+        {
+         "cue": "real",
+         "k": "res",
+         "text": "chat opened ✓"
+        },
+        {
+         "cue": "flips",
+         "k": "out",
+         "text": "passes: true"
+        },
+        {
+         "cue": "commits",
+         "k": "out",
+         "text": "git commit -m \"feat: new chat\""
+        }
+       ]
+      }
+     }
+    ],
+    "act": [
+     {
+      "cue": "builds",
+      "lane": 1,
+      "label": "session 2 · 1 feature",
+      "c": "teal"
+     }
+    ]
+   }
+  },
+  {
+   "id": "eval",
+   "role": "payoff",
+   "narration": {
+    "en": "Agents also praise their own work. So a separate evaluator clicks through the app and rejects what's broken."
+   },
+   "headline": {
+    "en": "Fix 3 · A separate *evaluator*"
+   },
+   "af": {
+    "kicker": "the fix",
+    "c": "violet",
+    "blocks": [
+     {
+      "kind": "topo",
+      "cue": 0,
+      "nodes": [
+       {
+        "id": "gen",
+        "label": "Generator",
+        "sub": "builds the feature",
+        "x": 500,
+        "y": 180,
+        "w": 520,
+        "c": "lead",
+        "icon": "hammer",
+        "cue": 0.2,
+        "hot": [
+         {
+          "cue": "praise",
+          "until": "separate"
+         }
+        ],
+        "h": 180
+       },
+       {
+        "id": "ev",
+        "label": "Evaluator",
+        "sub": "clicks through the app",
+        "x": 500,
+        "y": 600,
+        "w": 520,
+        "c": "violet",
+        "icon": "mouse-pointer-click",
+        "cue": 0.5,
+        "hot": [
+         {
+          "cue": "clicks"
+         }
+        ],
+        "h": 180
+       },
+       {
+        "id": "app",
+        "label": "Running app",
+        "sub": "real browser",
+        "x": 500,
+        "y": 950,
+        "w": 520,
+        "c": "teal",
+        "icon": "monitor",
+        "cue": 0.8,
+        "h": 180
+       }
+      ],
+      "edges": [
+       {
+        "id": "g1",
+        "a": "gen",
+        "b": "ev",
+        "cue": 0.6,
+        "c": "violet"
+       },
+       {
+        "id": "g2",
+        "a": "ev",
+        "b": "app",
+        "cue": 0.9,
+        "c": "teal",
+        "dash": true
+       },
+       {
+        "id": "g3",
+        "a": "ev",
+        "b": "gen",
+        "cue": "rejects",
+        "c": "red",
+        "bend": 120
+       }
+      ],
+      "pulses": [
+       {
+        "cue": "clicks",
+        "every": 0.5,
+        "edges": [
+         "g2"
+        ],
+        "dur": 0.7
+       },
+       {
+        "cue": "rejects",
+        "every": 0.6,
+        "edges": [
+         "g3"
+        ],
+        "dur": 0.8
+       }
+      ],
+      "badges": [
+       {
+        "node": "gen",
+        "cue": "praise",
+        "until": "separate",
+        "text": "\"Looks great!\"",
+        "c": "amber"
+       },
+       {
+        "node": "ev",
+        "cue": "rejects",
+        "text": "✗ send button does nothing",
+        "c": "red"
+       }
+      ]
+     }
+    ],
+    "meter": [
+     {
+      "cue": "separate",
+      "agents": 2
+     }
+    ],
+    "act": [
+     {
+      "cue": 0,
+      "lane": 0,
+      "label": "generator",
+      "c": "lead"
+     },
+     {
+      "cue": "separate",
+      "lane": 1,
+      "label": "evaluator",
+      "c": "violet"
+     }
+    ],
+    "cam": [
+     {
+      "cue": 0,
+      "z": 1.1,
+      "d": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "stat",
+   "role": "payoff",
+   "narration": {
+    "en": "Anthropic tested it on a game maker. Solo: twenty minutes, nine dollars, broken game. Full harness: six hours, two hundred dollars, and the game played."
+   },
+   "headline": {
+    "en": "Is it *worth it?*"
+   },
+   "af": {
+    "kicker": "the evidence",
+    "c": "amber",
+    "blocks": [
+     {
+      "kind": "stat",
+      "cue": 0,
+      "pre": true,
+      "kicker": "ANTHROPIC · RETRO GAME MAKER · OPUS 4.5",
+      "big": {
+       "cue": 0.3,
+       "value": 20,
+       "decimals": 0,
+       "suffix": "×",
+       "label": "over 20× the cost · a game that worked",
+       "c": "green",
+       "prefix": ""
+      },
+      "bars": [
+       {
+        "cue": "Solo",
+        "label": "Solo agent · 20 min",
+        "v": 9,
+        "text": "$9 · broken",
+        "c": "red"
+       },
+       {
+        "cue": "harness",
+        "label": "Full harness · 6 hrs",
+        "v": 200,
+        "text": "$200 · playable",
+        "c": "green"
+       }
+      ],
+      "note": {
+       "cue": "played",
+       "text": "Over 20× the cost, and a game that actually worked",
+       "icon": "gamepad-2",
+       "c": "green"
+      },
+      "source": "Source: anthropic.com/engineering/harness-design-long-running-apps",
+      "y": 0,
+      "h": 640
+     },
+     {
+      "kind": "split",
+      "cue": "Solo",
+      "y": 680,
+      "h": 380,
+      "left": {
+       "cue": "Solo",
+       "title": "Solo agent",
+       "c": "red",
+       "icon": "circle-x",
+       "items": [
+        {
+         "cue": "broken",
+         "text": "Nothing responded to input"
+        }
+       ]
+      },
+      "right": {
+       "cue": "Full",
+       "title": "Full harness",
+       "c": "green",
+       "icon": "circle-check",
+       "items": [
+        {
+         "cue": "played",
+         "text": "You could move and play"
+        }
+       ]
+      }
+     }
+    ],
+    "act": [
+     {
+      "cue": "Solo",
+      "lane": 0,
+      "label": "solo · 20 min",
+      "c": "red",
+      "until": "Full"
+     },
+     {
+      "cue": "Full",
+      "lane": 1,
+      "label": "harness · 6 hrs",
+      "c": "green"
+     }
+    ]
+   }
+  },
+  {
+   "id": "cta",
+   "role": "cta",
+   "narration": {
+    "en": "As models get smarter, the best harness gets smaller. Which part of your agent would you cut first?"
+   },
+   "headline": {
+    "en": "Keep the harness *lean*"
+   },
+   "af": {
+    "kicker": "takeaway",
+    "c": "green",
+    "blocks": [
+     {
+      "kind": "list",
+      "cue": 0,
+      "y": 0,
+      "h": 500,
+      "items": [
+       {
+        "cue": "models",
+        "icon": "brain",
+        "text": "Lean on the model",
+        "sub": "tools it already knows: bash, edit",
+        "c": "violet",
+        "fs": 40
+       },
+       {
+        "cue": "smaller",
+        "icon": "scissors",
+        "text": "Strip the harness down",
+        "sub": "drop scaffolding newer models don't need",
+        "c": "green",
+        "fs": 40
+       }
+      ]
+     },
+     {
+      "kind": "list",
+      "cue": 0.3,
+      "y": 560,
+      "h": 500,
+      "items": [
+       {
+        "cue": "part",
+        "icon": "shield-check",
+        "text": "Keep the guardrails",
+        "sub": "tests decide what \"done\" means",
+        "c": "teal",
+        "fs": 40
+       },
+       {
+        "cue": "cut",
+        "icon": "message-circle",
+        "text": "What would you cut first?",
+        "sub": "tell me in the comments",
+        "c": "lead",
+        "fs": 40
+       }
+      ]
+     }
+    ],
+    "act": [
+     {
+      "cue": 0,
+      "lane": 0,
+      "label": "lean harness",
+      "c": "green"
+     }
+    ]
+   }
+  }
+ ]
+}

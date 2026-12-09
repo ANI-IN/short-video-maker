@@ -226,6 +226,34 @@
     "weak-hook"
    ],
    "visual_review_issues": []
+  },
+  {
+   "id": "harness-engineering",
+   "date": "2026-12-09 18:17",
+   "topic": "Harness engineering for Claude agents: the loop, tools, context, guardrails, and Anthropic's long-running agent harness",
+   "title": "Harness engineering in Claude",
+   "niche": "general",
+   "lang": "en",
+   "style": "agent-floor",
+   "engine": "remotion",
+   "mode": "max",
+   "hook": "Anthropic's agents kept declaring victory early. Here's how they fixed it. The model was fine. The harness wasn't.",
+   "hook_pattern": "story",
+   "hook_score": "first line ~2.1s, hook score 82.5 (bar 79), 4 candidates, top: \"Anthropic's agents kept declaring victory early. Here's how \" 82.5",
+   "qc_pass": true,
+   "qc_failed_first": [],
+   "fixes": [],
+   "script_rewrites": 0,
+   "voice_regenerated": 0,
+   "balance": "empty zones: none; median dead bands/frame 1.0",
+   "doc_fallbacks": [],
+   "elapsed_s": 140.0,
+   "duration_s": 75.23,
+   "music_mood": "tech",
+   "known_issue_fails": [
+    "english-purity"
+   ],
+   "visual_review_issues": []
   }
  ],
  "feedback": []
