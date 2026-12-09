@@ -41,6 +41,7 @@ The repository also holds two standalone projects that use other tools: a 16:9 S
 17. [Third-party software and licence](#17-third-party-software-and-licence)
 18. [Render speed, profiles and Apple Silicon](#18-render-speed-profiles-and-apple-silicon)
 19. [SaaS ads and cinematic 3D](#19-saas-ads-and-cinematic-3d)
+20. [Example prompts](#20-example-prompts)
 
 ---
 
@@ -769,3 +770,51 @@ and renders the ad. The plugin is not copied into this repository.
 **Cinematic 3D ([`projects/cinematic-3d/`](projects/cinematic-3d/))**: an 18-second Blender film built entirely from
 `scene.py`. You need Blender 4.2 or newer. The project README lists the render settings measured on an M5 Pro and the
 exact rebuild steps.
+
+## 20. Example prompts
+
+Open Claude Code in this folder and paste one of these, changing the parts in brackets. A good prompt states the
+topic, audience, length, format, style, voice and anything that must or must not appear. Claude asks about whatever you
+leave out.
+
+**Explainer reel (9:16, main pipeline)**
+
+```text
+Make a 90-second Instagram Reel explaining [how API rate limiting works] for [US software engineers preparing for
+interviews]. Use the edtech style and the default David voice. Start with a one-line hook that poses the interview
+question, then cover: what a rate limit is, token bucket vs fixed window, and what to say in the interview. End with
+a one-sentence summary. Keep the Dexity logo on. Use my script exactly if I give one; otherwise show me the script
+before voicing it. Run QC and show me the contact sheet.
+```
+
+**Video from your own script**
+
+```text
+/video-from-script examples/scripts/what-is-an-api.txt --style kinetic-typography
+Use the script word for word. US audience, 1080x1920, final quality. Tell me if any line is too long for captions.
+```
+
+**SaaS product ad (16:9, saas-animation skill)**
+
+```text
+/saas-animation:saas-animation
+Make a 40-second 16:9 launch ad for [product name, URL]. Audience: [US engineering managers]. Message: [one sentence
+on what the product does and why it matters]. Call to action: [Book a demo at example.com]. Research the website,
+tell me which logos, images and videos I can legally reuse, and use only the brand's own logo unless I confirm
+otherwise. Show me a numbered storyboard and wait for my approval. Voiceover with ElevenLabs: suggest two stock
+voices that suit a marketing tone and explain the choice. Synthesised music, no stock tracks. Render 4K plus a 1080p
+copy, run QC, and write credits and an asset-rights note.
+```
+
+**Cinematic 3D shot (Blender)**
+
+```text
+Make an 18-second cinematic 3D shot in Blender, 1920x1080 at 24 fps: [a glass product bottle on a wet black stone
+pedestal at night, rain falling, one slow orbiting camera move ending close on the logo]. Photoreal lighting with
+Cycles on the GPU, CC0 assets only (Poly Haven, ambientCG), shallow depth of field, motion blur. Show me three
+preview stills before the full render. Add synthesised sound design and music, encode to H.264, and list every
+asset and licence in CREDITS.md. Use projects/cinematic-3d/ as the starting point.
+```
+
+Rules Claude follows for every prompt: voices are used as ElevenLabs delivers them (no cloning), no real people are
+shown without consent, renders run one at a time, and a video is not finished until it passes QC.
