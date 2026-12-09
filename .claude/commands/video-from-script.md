@@ -8,11 +8,11 @@ argument-hint: <path to script.txt, or the script pasted inline> [--style <name>
 Input: `$ARGUMENTS`. The user's own words are used exactly as written: do not rewrite, shorten or "improve" them.
 Run everything from the project root. Windows: `py` instead of `python3`.
 
-1. Run `python3 video.py doctor`. If a required item is missing, stop and tell the user how to fix it (README § Installation).
+1. Run `python3 video.py doctor`. If a required item is missing, stop and tell the user how to fix it (docs/setup.md).
 2. Get the script:
    - a file path: use it as is;
    - pasted text: save it to `output/scripts/<slug>.txt` (UTF-8), keeping the user's blank lines.
-   Script format (README § Script format): a blank line starts a new scene; the first scene is the hook, the last the
+   Script format (docs/usage.md, Script format): a blank line starts a new scene; the first scene is the hook, the last the
    call to action; an optional first line `# Headline with a *keyword*`; lines starting with `- ` become numbered cards.
    If the script has no blank lines and is longer than ~40 words, ask once whether to split it into scenes at sentence
    breaks; otherwise keep it as written.

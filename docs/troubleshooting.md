@@ -1,5 +1,26 @@
 # Troubleshooting
 
+## Quick fixes
+
+| Symptom | Fix |
+|---|---|
+| `Missing: node` / `ffmpeg` / `git` during setup | Install it with the command printed ([Prerequisites and dependencies](setup.md#prerequisites-and-dependencies)), **open a new terminal**, run the setup again |
+| `py` or `python3` not found | Install Python 3.12 ([Prerequisites and dependencies](setup.md#prerequisites-and-dependencies)). Windows: tick *Add to PATH*, or use `py` |
+| `video.py doctor` says a Python environment is broken | Delete `.venv` (or `.venv-tts`) and run the setup again |
+| `ELEVENLABS_API_KEY is missing` | Put the key in `.env` or run `python3 video.py voices key` ([ElevenLabs](setup.md#elevenlabs)) |
+| ElevenLabs `401` / "key not accepted" | Key mistyped or revoked, or missing *Text to Speech* / *Voices: Read* permission: create a new key |
+| ElevenLabs `quota_exceeded` | Out of credits this month: wait for the reset, upgrade, or shorten the script |
+| ElevenLabs `voice_not_found` | The voice is not in your account: add Voice Library voices to *My Voices* first |
+| ElevenLabs `429` | Too many requests: the pipeline retries; if it persists, wait a minute |
+| A name is mispronounced | Add `"say": {"Konark": "ko-nark"}` to that scene in the storyboard ([Configuration reference](reference.md#configuration-reference)) |
+| Render fails with a timeout or "Request closed" | The render retries once at half concurrency by itself. If it still fails: `REMOTION_CONCURRENCY=1` in `.env`, close other heavy apps, retry |
+| `QC still failing after auto-fix rounds` | Open `final/*.report.json`; each failed check has a `detail`. Rewrite the flagged line or pick another style |
+| Whisper slow on Windows/Linux | Normal on CPU; `WHISPER_MODEL=small` in `.env` |
+| Garbled Hindi text or `UnicodeDecodeError` on Windows | Run through `py video.py …` (it switches to UTF-8). Calling Python directly: set `PYTHONUTF8=1` |
+| Chromium / Remotion fails on Linux | Install the browser libraries listed in [Installation](setup.md#installation) |
+| Claude Code: "not logged in" | Run `claude` and sign in, or `/login` inside it |
+| Claude Code keeps asking permission | Allow `python3 video.py:*` for this project when it asks |
+
 Start with `python3 video.py doctor` (Windows: `py video.py doctor`): it shows which part is missing.
 `python3 video.py selftest` checks the whole local toolchain without spending credits. For a failed video, open
 `output/<name>/final/*.report.json` (the step that failed and why) and `output/<name>/work/pipeline-*.log`.
@@ -23,7 +44,7 @@ Start with `python3 video.py doctor` (Windows: `py video.py doctor`): it shows w
 
 | Problem | Fix |
 |---|---|
-| `claude: command not found` | Install it (README §5) and open a new terminal. Windows also needs Git for Windows. |
+| `claude: command not found` | Install it ([Setup: Claude Code](setup.md#claude-code)) and open a new terminal. Windows also needs Git for Windows. |
 | "Not logged in" / authentication error | Run `claude` and sign in, or `/login` inside Claude Code. |
 | The slash commands don't appear | Start Claude Code **inside the project folder** (`cd short-video-maker && claude`); the commands live in `.claude/commands/`. |
 | Claude Code asks permission for every command | When asked, allow `python3 video.py:*` (Windows `py video.py:*`) for this project. |

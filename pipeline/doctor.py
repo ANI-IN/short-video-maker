@@ -45,7 +45,7 @@ else:
     det = f"{acc.get('plan')} plan · {acc['limit'] - (acc.get('used') or 0):,} of {acc['limit']:,} credits left" if acc.get("limit") else (acc.get("note") or "ok")
     rows.append(("ElevenLabs API key", True, det, True))
 cl = shutil.which("claude") or os.environ.get("CLAUDE_BIN")
-rows.append(("Claude Code", bool(cl), out([cl, "--version"]) if cl else "not found: see README § Claude Code", False))
+rows.append(("Claude Code", bool(cl), out([cl, "--version"]) if cl else "not found: see docs/setup.md, Claude Code", False))
 free = shutil.disk_usage(R).free / 1e9
 rows.append(("Free disk space", free > 5, f"{free:.0f} GB" + ("" if free > 5 else " (keep at least 5 GB free)"), False))
 

@@ -2,7 +2,7 @@
 
 ## Set up
 
-Follow [Quick start](README.md#2-quick-start). For changes that do not touch narration you do not need an ElevenLabs key:
+Follow [Quick start](README.md#quick-start). For changes that do not touch narration you do not need an ElevenLabs key:
 `python3 video.py doctor --no-key` and `python3 video.py selftest` run fully offline.
 
 ## Before you open a pull request
@@ -15,7 +15,7 @@ Follow [Quick start](README.md#2-quick-start). For changes that do not touch nar
 
 ## Adding a style or voice
 
-See [README §10](README.md#10-adding-new-styles-and-voices).
+See [Making videos: adding styles and voices](docs/usage.md#adding-new-styles-and-voices).
 
 ## Standalone projects
 

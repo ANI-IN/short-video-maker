@@ -11,6 +11,8 @@
 - `CONTRIBUTING.md`, `SECURITY.md`, `.editorconfig`, issue and pull request templates, and a lint job in CI.
 
 ### Changed
+- README cut from 790 to under 200 lines. Setup, usage and reference material moved to `docs/setup.md`, `docs/usage.md` and `docs/reference.md`; quick fixes merged into `docs/troubleshooting.md`.
+- Sample videos section shows a poster for each video.
 - `learnings.json` / `learnings.md`: lessons from the harness-engineering reel.
 
 ### Fixed

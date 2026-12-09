@@ -34,7 +34,7 @@ def run(cmd, cwd=ROOT):
 def need(name):
     path = shutil.which(name)
     if not path:
-        sys.exit(f"Missing: {name}.  Install it ({HINT.get(name, 'see README, Prerequisites')}), open a new terminal, and run this again.")
+        sys.exit(f"Missing: {name}.  Install it ({HINT.get(name, 'see docs/setup.md, Prerequisites')}), open a new terminal, and run this again.")
     return path
 
 

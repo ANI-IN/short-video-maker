@@ -8,7 +8,7 @@ argument-hint: <topic> [duration, e.g. 60s] [--style <name>] [--mode fast|max|ci
 Input: `$ARGUMENTS`: a topic, optionally a duration (15–120 s, default 60 s) and `--style <name>`.
 Run every command from the project root. On Windows use `.venv/Scripts/python.exe` wherever `.venv/bin/python` appears,
 and `py` instead of `python3`. First run `python3 video.py doctor`; if a required item is missing, stop and tell the user
-how to fix it (README § Installation). Before you start, read `docs/storyboard.md`, `docs/styles.md` and `learnings.md` (what past videos taught: lean toward what worked, avoid what QC or the visual review flagged; real
+how to fix it (docs/setup.md). Before you start, read `docs/storyboard.md`, `docs/styles.md` and `learnings.md` (what past videos taught: lean toward what worked, avoid what QC or the visual review flagged; real
 post-performance entries outrank internal QC guesses, and say which kind a recommendation is based on).
 For a script the user already wrote, use `/video-from-script` instead.
 

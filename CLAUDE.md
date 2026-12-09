@@ -57,5 +57,5 @@ works through Claude Code (slash commands below) or the terminal (`video.py`).
 
 `video.py` (CLI) · `pipeline/` (engine; `make_video.py` orchestrates) · `styles/styles.json` (style registry) ·
 `styles/remotion/`, `styles/explainroo/` (style code) · `config/voices.json` (voice registry) · `examples/` (storyboards,
-reel sources) · `samples/` (sample videos, style previews) · `docs/` (styles gallery, storyboard format, voices,
+reel sources) · `samples/` (sample videos, style previews) · `docs/` (setup, usage, reference, styles gallery, storyboard format, voices,
 architecture, troubleshooting) · `output/` (generated, git-ignored).
