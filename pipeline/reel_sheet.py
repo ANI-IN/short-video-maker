@@ -1,6 +1,6 @@
 """Contact sheet of a video: frames every <step> s, labelled with the time. usage: reel_sheet.py video.mp4 out_prefix [step] [cols] [rows]"""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import plat; plat.ensure_utf8()  # noqa: E401,E702  (Windows: UTF-8 mode)
-import subprocess, sys, json
+import subprocess, sys
 from PIL import Image, ImageDraw
 v, out = sys.argv[1], sys.argv[2]; step = float(sys.argv[3]) if len(sys.argv) > 3 else 2.0
 cols = int(sys.argv[4]) if len(sys.argv) > 4 else 7; rows = int(sys.argv[5]) if len(sys.argv) > 5 else 3

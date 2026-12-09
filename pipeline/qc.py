@@ -317,7 +317,6 @@ def video(final: str, props_f: str, foot_f: str, out: str) -> None:
             sc = next((s for s in props["scenes"] if s["start"] <= t < s["start"] + s["dur"]), None)
             if sc and (sc.get("footage") or props.get("style") == "real-footage"):
                 dup_runs.append(round(t, 2))
-    jerk = float(np.percentile(np.abs(np.diff(diffs)), 99.5)) if len(diffs) > 10 else 0
     # jank: a single-frame jump far above the local motion level, not at a scene cut (where a change is expected)
     cuts = [s["start"] for s in props["scenes"][1:]]
     med = np.array([np.median(diffs[max(0, i - 15): i + 15]) for i in range(len(diffs))])
