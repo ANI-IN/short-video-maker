@@ -24,7 +24,7 @@ works through Claude Code (slash commands below) or the terminal (`video.py`).
   background and wait for completion. Never start two renders at once (8 GB machines run out of memory).
 - Modes: `--mode preview` (half resolution, no QC: a quick look) · `fast` · `max` · `cinematic`; `--resolution 4k`.
   Settings per mode live in `config/render_profiles.json`; Remotion concurrency is automatic (`REMOTION_CONCURRENCY`
-  overrides it). Measure changes with `pipeline/bench.py` (see `docs/benchmarks.md`) before claiming a speed-up.
+  overrides it). Measure changes with `pipeline/bench.py` before claiming a speed-up.
 - Coding tutorials: `--style dev-screen` with a storyboard of `dev` blocks (`docs/storyboard.md#dev-screen`).
 - Protocols and architectures: `--style protocol-map` with `pm` blocks (`docs/storyboard.md#protocol-map-a-living-system-map`).
   Give every video its own creative direction; never reuse one video's look for an unrelated topic.

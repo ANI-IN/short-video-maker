@@ -22,10 +22,6 @@ every pattern says which it rests on.
 ## Videos
 | video | niche | style | hook | QC | real feedback |
 |---|---|---|---|---|---|
-| kpmg-net-zero | general | real-footage | As a firm, we’re driven by our purpose – to reduce our impac | FAIL | — |
-| bench-kpmg | general | real-footage | As a firm, we’re driven by our purpose – to reduce our impac | FAIL | — |
-| bench-fast-4k | general | real-footage | As a firm, we’re driven by our purpose – to reduce our impac | FAIL | — |
-| bench-max | general | real-footage | As a firm, we’re driven by our purpose – to reduce our impac | FAIL | — |
 | mcp-a2a | tech | protocol-map | You type one sentence. Book me a trip to the AI summit in Sa | pass | — |
 | rag-fundamentals | history | dev-screen | Ask a language model about your company's refund policy, and | FAIL | — |
 | multi-agent-systems | tech | agent-floor | Give one AI agent a big job: compare the top five vector dat | pass | — |

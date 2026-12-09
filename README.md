@@ -373,7 +373,7 @@ python3 video.py feedback what-is-an-api-1125-2010 --views 12000 --likes 900 --r
 |---|---|---|---|
 | `--style` | any name from `video.py styles` | `edtech` | Visual style ([§8](#8-video-styles)) |
 | `--lang` | `en`, `hi`, `hl` | `en` | English, Hindi, Hinglish (Roman captions, Devanagari voice text) |
-| `--mode` | `preview`, `fast`, `max`, `cinematic` | `max` | `preview`: half resolution, quickest encode, no checks: to look before the real render. `fast`: one take, quick encode, checks without auto-fix. `max`: up to 3 takes per scene, full checks with 2 auto-fix rounds. `cinematic`: up to 5 takes, 4 fix rounds, slowest encode. On an M5 Pro a 46 s video takes ≈ 1.1 min (`fast`) / 4 min (`max`); see [docs/benchmarks.md](docs/benchmarks.md). Settings live in [`config/render_profiles.json`](config/render_profiles.json) |
+| `--mode` | `preview`, `fast`, `max`, `cinematic` | `max` | `preview`: half resolution, quickest encode, no checks: to look before the real render. `fast`: one take, quick encode, checks without auto-fix. `max`: up to 3 takes per scene, full checks with 2 auto-fix rounds. `cinematic`: up to 5 takes, 4 fix rounds, slowest encode. On an M5 Pro a 46 s video takes ≈ 1.1 min (`fast`) / 4 min (`max`). Settings live in [`config/render_profiles.json`](config/render_profiles.json) |
 | `--resolution` | `1080`, `4k` | `1080` | `4k`: 2160×3840, rendered at 2× so text stays sharp, HEVC encoded with the Mac's hardware encoder (x264 on Windows/Linux, slower) |
 | `--title` | text | required for `script` | Title; also names the output folder |
 | `--name` | text | title + date-time | Output folder and file name |
@@ -580,7 +580,7 @@ short-video-maker/
 │   ├── dexity-promo/           16:9 SaaS ad made with the saas-animation skill (page, voice, music, mix, rights notes)
 │   └── cinematic-3d/           Blender scene, sound and encode scripts for the 3D sample
 ├── samples/                    sample videos (+ styles/: one preview .mp4 and poster .jpg per style)
-├── docs/                       styles gallery, storyboard format, voices, architecture, troubleshooting, diagrams, audit, benchmarks
+├── docs/                       styles gallery, storyboard format, voices, architecture, troubleshooting, diagrams, SaaS and 3D guide
 ├── .github/workflows/          CI: install + self-test on Windows, macOS and Linux
 ├── requirements.txt            .venv packages  ·  requirements-voice.txt: .venv-tts packages
 ├── .env.example                configuration template (copy → .env)
@@ -726,7 +726,7 @@ portable path):
 | Footage ranking (CLIP) | PyTorch on MPS |
 | OCR checks | Apple Vision, several frames at once |
 
-Measured before and after on an M5 Pro (full tables in [docs/benchmarks.md](docs/benchmarks.md)):
+Measured on an M5 Pro, before and after these settings:
 
 | 46 s real-footage video | Before | After |
 |---|---|---|
@@ -735,8 +735,7 @@ Measured before and after on an M5 Pro (full tables in [docs/benchmarks.md](docs
 | Remotion composite alone | 83.8 s | 17.3 s |
 
 All render settings (scale, encoder preset, CRF, QC rounds, search breadth, 4K encoder) are in
-[`config/render_profiles.json`](config/render_profiles.json). The full audit, with which of the evaluated tools were
-integrated and why the others were not, is in [docs/audit.md](docs/audit.md).
+[`config/render_profiles.json`](config/render_profiles.json).
 
 **Measure a render yourself:**
 
