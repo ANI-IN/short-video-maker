@@ -15,6 +15,9 @@ word-by-word captions → music and sound effects → quality-checked MP4.
 That one line in Claude Code turns your script into a finished, captioned, narrated video in `output/`.
 There is no web app and no server: everything runs from Claude Code or the terminal.
 
+The repository also holds two standalone projects that use other tools: a 16:9 SaaS product ad built with the
+`saas-animation` Claude Code skill, and a cinematic 3D film rendered in Blender. See [§19](#19-saas-ads-and-cinematic-3d).
+
 ---
 
 ## Contents
@@ -37,6 +40,7 @@ There is no web app and no server: everything runs from Claude Code or the termi
 16. [Security and privacy](#16-security-and-privacy)
 17. [Third-party software and licence](#17-third-party-software-and-licence)
 18. [Render speed, profiles and Apple Silicon](#18-render-speed-profiles-and-apple-silicon)
+19. [SaaS ads and cinematic 3D](#19-saas-ads-and-cinematic-3d)
 
 ---
 
@@ -53,6 +57,9 @@ Narrated by ElevenLabs voices used exactly as ElevenLabs delivers them: the thre
 | [RAG fundamentals, built in Python](samples/rag-fundamentals.mp4) | Dev screen | about 5 min | `python3 video.py make examples/storyboards/rag-fundamentals.json --style dev-screen --mode max --allow-lint-fail` |
 | [MCP vs A2A, how agents reach tools and each other](samples/mcp-a2a.mp4) | Protocol map | about 5 min 30 s | `python3 video.py make examples/storyboards/mcp-a2a.json --style protocol-map --mode max --allow-lint-fail` |
 | [Multi-agent systems, one lead and five workers](samples/multi-agent-systems.mp4) | Agent floor | about 5 min | `python3 video.py make examples/storyboards/multi-agent-systems.json --style agent-floor --mode max --allow-lint-fail` |
+| [Harness engineering in Claude](samples/harness-engineering.mp4) | Agent floor | 75 s | `python3 video.py make examples/storyboards/harness-engineering.json --style agent-floor` |
+| [Dexity promo (16:9 SaaS ad)](samples/dexity-promo.mp4) | `saas-animation` skill | 59 s | Standalone project in [`projects/dexity-promo/`](projects/dexity-promo/) |
+| [Monolith Field (16:9 cinematic 3D)](samples/monolith-field.mp4) | Blender, Cycles | 18 s | Standalone project in [`projects/cinematic-3d/`](projects/cinematic-3d/) |
 | [30 style previews](samples/styles/) | every style | 20–30 s each | `python3 video.py samples` (see [§8](#8-video-styles)) |
 
 The three explainers are hand-built Remotion compositions where every animation is keyed to a spoken word; the
@@ -568,6 +575,9 @@ short-video-maker/
 │   ├── scripts/                plain-text scripts to try
 │   ├── storyboards/            storyboards behind the style previews and the overview video
 │   └── reels/                  scripts, word maps and research of the three explainer reels
+├── projects/
+│   ├── dexity-promo/           16:9 SaaS ad made with the saas-animation skill (page, voice, music, mix, rights notes)
+│   └── cinematic-3d/           Blender scene, sound and encode scripts for the 3D sample
 ├── samples/                    sample videos (+ styles/: one preview .mp4 and poster .jpg per style)
 ├── docs/                       styles gallery, storyboard format, voices, architecture, troubleshooting, diagrams, audit, benchmarks
 ├── .github/workflows/          CI: install + self-test on Windows, macOS and Linux
@@ -746,3 +756,16 @@ for f in my-boards/*.json; do python3 video.py make "$f" --style dev-screen --mo
 - The footage step depends on the network (Openverse and Wikimedia): 40–100 s on the first render, cached after that.
 - 4K enlarges footage photos (text and shapes are re-rendered sharp); sources below 4K stay as sharp as their originals.
 - Remotion agent skills (`.agents/skills`, linked into `.claude/skills`) help Claude Code edit styles; they are not used during a render.
+
+## 19. SaaS ads and cinematic 3D
+
+These two projects sit outside `video.py`. Full guide: [docs/saas-animation.md](docs/saas-animation.md).
+
+**SaaS ad ([`projects/dexity-promo/`](projects/dexity-promo/))**: a 59-second 4K product film. Install the
+`saas-animation` plugin in Claude Code, then run `/saas-animation:saas-animation` and describe the product. Claude
+researches the brand, shows a numbered storyboard, waits for your approval, then builds, voices (ElevenLabs), scores
+and renders the ad. The plugin is not copied into this repository.
+
+**Cinematic 3D ([`projects/cinematic-3d/`](projects/cinematic-3d/))**: an 18-second Blender film built entirely from
+`scene.py`. You need Blender 4.2 or newer. The project README lists the render settings measured on an M5 Pro and the
+exact rebuild steps.
