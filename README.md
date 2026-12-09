@@ -15,6 +15,10 @@ word-by-word captions → music and sound effects → quality-checked MP4.
 That one line in Claude Code turns your script into a finished, captioned, narrated video in `output/`.
 There is no web app and no server: everything runs from Claude Code or the terminal.
 
+**Never used a terminal?** You need three things: a Mac, Windows or Linux computer, [Claude Code](#5-claude-code),
+and a paid [ElevenLabs](#6-elevenlabs) account for the voice. [Installation](#4-installation) walks through setup one
+command at a time for each system, and [Troubleshooting](#14-troubleshooting-and-common-errors) covers the usual errors.
+
 The repository also holds two standalone projects that use other tools: a 16:9 SaaS product ad built with the
 `saas-animation` Claude Code skill, and a cinematic 3D film rendered in Blender. See [§19](#19-saas-ads-and-cinematic-3d).
 

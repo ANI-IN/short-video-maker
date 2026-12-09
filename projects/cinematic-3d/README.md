@@ -29,10 +29,6 @@ You need Blender 4.2 or newer (tested on 5.3) on your PATH as `blender`, and ffm
 
 `frames/`, `audio/`, `logs/` and `assets/` are generated or downloaded and are not in git.
 
-## Work in progress: "The Iron Regent" (`villain/`)
-
-A character trailer test using the CC0 Blender Foundation human base mesh, rigged, armoured and cloth-simulated in code. It is not finished and has no sample video yet. It needs the Human Base Meshes bundle v1.4.1 unpacked into `assets/human-base-meshes/bundle/` (see `CREDITS.md`).
-
 ## Tool choices (researched + tested on this machine)
 
 **Render engine: Cycles on Metal (GPU only).** Path tracing gives the "real" look: correct glass refraction, metal reflections and soft area-light shadows. EEVEE Next is 10–50× faster and is great for stylised work, motion graphics and lookdev. But it still breaks down on glass-in-glass refraction and on reflections of objects off-screen, which is exactly what a hero product shot needs. Rule of thumb: use EEVEE for previews and graphic styles, and Cycles for anything with glass or metal.

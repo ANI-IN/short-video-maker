@@ -48,7 +48,7 @@ Rules:
 
 ## character-story (2D cutout puppets)
 
-Top level: the cast. A `description` drives the character generator: skin ("blue", "dusky", "fair"), headwear ("crown", "peacock feather", "turban", "helmet", "long hair", "veil"), prop ("bow", "flute", "mace", "sword", "dice", "chakra", "scroll", "lotus", "staff"), build ("strong", "slim", "tall"), age ("old", "white beard"), "woman/queen", "blind", "blindfold", "armor", "villain/scheming". `voice` is optional, per language, used when that character speaks. English: a description of the voice (`"design:An old man with a sly, raspy voice"`, designed once with Qwen3 VoiceDesign and cached in `pipeline/voices/`; old Kokoro names like `bm_george` are mapped to a matching description). Hindi: `hi_male`/`hi_female` (Voxtral) or a Maya2 speaker name (`Vasant`, `Vaidehi`, `Abhay`, … for distinct character voices). `"backend:voice"` forces a backend, e.g. `"kokoro:am_adam"`.
+Top level: the cast. A `description` drives the character generator: skin ("blue", "dusky", "fair"), headwear ("crown", "peacock feather", "turban", "helmet", "long hair", "veil"), prop ("bow", "flute", "mace", "sword", "dice", "chakra", "scroll", "lotus", "staff"), build ("strong", "slim", "tall"), age ("old", "white beard"), "woman/queen", "blind", "blindfold", "armor", "villain/scheming". `voice` is optional: an ElevenLabs voice used when that character speaks. Give a key from `config/voices.json`, an ElevenLabs voice ID, or a short description ("gentle young man"), which is matched to a registry voice of that gender and kept the same for the whole video.
 
 ```jsonc
 "characters": [

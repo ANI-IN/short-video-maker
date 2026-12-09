@@ -6,7 +6,7 @@ ElevenLabs for narration (always), Openverse/Wikimedia Commons for footage (foot
 Claude Code for research and script writing (`/make-video`).
 
 Diagrams: [system](diagrams/system-architecture.md) · [video workflow](diagrams/video-generation-workflow.md) ·
-[voice workflow](diagrams/voice-generation-workflow.md) · [repository](diagrams/repository-structure.md).
+[voice workflow](diagrams/voice-generation-workflow.md).
 
 ## Components
 
