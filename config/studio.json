@@ -1,0 +1,11 @@
+{
+  "_doc": "Studio films (pipeline/studio.py). Tuned on an Apple M5 Pro (15 cores, 24 GB). One film renders at a time.",
+  "voice": "matilda",
+  "music": { "mood": "modern", "seed": 1, "lu_under_voice": 14 },
+  "quality": {
+    "preview": { "scale": 0.5, "crf": 26, "x264_preset": "veryfast" },
+    "final":   { "scale": 1,   "crf": 17, "x264_preset": "slow" }
+  },
+  "concurrency": { "2d": "auto", "3d": 4 },
+  "gl": { "darwin": "angle", "other": "angle" }
+}

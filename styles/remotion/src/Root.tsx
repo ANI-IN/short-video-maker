@@ -1,4 +1,5 @@
 import React from 'react';
+import { StudioCompositions } from './studio';
 import { Composition } from 'remotion';
 import { Main } from './Main';
 import type { VideoProps } from './lib/types';
@@ -15,6 +16,7 @@ import upiEnProps from './mcpreel/upi-en-props.json';
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <StudioCompositions />
     <Composition
       id="Main"
       component={Main as any}

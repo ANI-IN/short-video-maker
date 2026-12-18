@@ -1,0 +1,52 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "These are flat pictures. Yet from them alone, a computer can build the shape in three dimensions. Here is one classic way.",
+  "voice": "These are flat pictures. Yet from them alone, a computer can build the shape in three dimensions. Here is one classic way."
+ },
+ {
+  "chapter": "photos",
+  "cap": "Take pictures of an object from many angles. Here we use a computer generated monkey head.",
+  "voice": "Take pictures of an object from many angles. Here we use a computer generated monkey head."
+ },
+ {
+  "chapter": "cameras",
+  "cap": "The computer needs to know where each camera was, and which way it pointed.",
+  "voice": "The computer needs to know where each camera was, and which way it pointed."
+ },
+ {
+  "chapter": "outline",
+  "cap": "In each picture, it separates the object from the background. That gives an outline.",
+  "voice": "In each picture, it separates the object from the background. That gives an outline."
+ },
+ {
+  "chapter": "block",
+  "cap": "Now start with a solid block made of tiny cubes.",
+  "voice": "Now start with a solid block made of tiny cubes."
+ },
+ {
+  "chapter": "carve",
+  "cap": "From the first camera, cut away every cube that falls outside the outline. Then do the same from the next.",
+  "voice": "From the first camera, cut away every cube that falls outside the outline. Then do the same from the next."
+ },
+ {
+  "chapter": "more",
+  "cap": "With each new angle, more empty space disappears, and the shape appears.",
+  "voice": "With each new angle, more empty space disappears, and the shape appears."
+ },
+ {
+  "chapter": "limit",
+  "cap": "There is a catch. Hollows that never show in an outline, like eye sockets, stay filled in.",
+  "voice": "There is a catch. Hollows that never show in an outline, like eye sockets, stay filled in."
+ },
+ {
+  "chapter": "modern",
+  "cap": "Newer methods also compare colors between photos, or train a neural network, to recover far more detail.",
+  "voice": "Newer methods also compare colors between photos, or train a neural network, to recover far more detail."
+ },
+ {
+  "chapter": "takeaway",
+  "cap": "Three dimensions can be worked out from flat views. You just need to know where you were standing.",
+  "voice": "Three dimensions can be worked out from flat views. You just need to know where you were standing."
+ }
+]

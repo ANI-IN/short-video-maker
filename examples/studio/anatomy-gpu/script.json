@@ -1,0 +1,42 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "The chip behind today's AI was first built to draw video games. So what is inside it? Let's open one up, layer by layer.",
+  "voice": "The chip behind today's AI was first built to draw video games. So what is inside it? Let's open one up, layer by layer."
+ },
+ {
+  "chapter": "cpu",
+  "cap": "A normal processor, the CPU, has a few powerful cores. They are great at doing complicated things, one after another.",
+  "voice": "A normal processor, the CPU, has a few powerful cores. They are great at doing complicated things, one after another."
+ },
+ {
+  "chapter": "gpu",
+  "cap": "A graphics processor takes the opposite approach. It packs thousands of much simpler cores that all work at the same time. Each one alone is quite limited.",
+  "voice": "A graphics processor takes the opposite approach. It packs thousands of much simpler cores that all work at the same time. Each one alone is quite limited."
+ },
+ {
+  "chapter": "cluster",
+  "cap": "The cores are grouped into blocks. Each block has its own small, very fast memory and shared control.",
+  "voice": "The cores are grouped into blocks. Each block has its own small, very fast memory and shared control."
+ },
+ {
+  "chapter": "memory",
+  "cap": "Around the chip sits high bandwidth memory, which feeds those cores huge amounts of data every second.",
+  "voice": "Around the chip sits high bandwidth memory, which feeds those cores huge amounts of data every second."
+ },
+ {
+  "chapter": "matrix",
+  "cap": "Why does AI love this? A neural network is mostly multiplying big grids of numbers.",
+  "voice": "Why does AI love this? A neural network is mostly multiplying big grids of numbers."
+ },
+ {
+  "chapter": "parallel",
+  "cap": "Every cell in the answer can be computed on its own, so thousands can be done at once.",
+  "voice": "Every cell in the answer can be computed on its own, so thousands can be done at once."
+ },
+ {
+  "chapter": "takeaway",
+  "cap": "A CPU is a few experts. A GPU is a huge crowd doing simple math together. AI needs the crowd.",
+  "voice": "A CPU is a few experts. A GPU is a huge crowd doing simple math together. AI needs the crowd."
+ }
+]

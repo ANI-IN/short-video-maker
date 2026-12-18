@@ -27,7 +27,9 @@ const PALETTES: [string, string, string, string][] = [   // top, bottom, sash, t
   ['#495057', '#868e96', '#adb5bd', '#ced4da'],   // grey (sage / elder)
   ['#e8590c', '#fff3bf', '#0b7285', '#ffd43b'],   // amber / teal
 ];
-const has = (d: string, ...w: string[]) => w.some((x) => d.includes(x));
+// whole-word match ('holds' must not read as 'old', 'golden' as 'old', 'blueprint' as 'blue');
+// a key ending in a space or a stem like 'gambl' still matches as a prefix
+const has = (d: string, ...w: string[]) => w.some((x) => new RegExp(`(^|[^a-z])${x.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${/[a-z]$/.test(x.trim()) && !x.endsWith(' ') && x !== 'gambl' ? 's?(?![a-z])' : ''}`).test(d));
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 export function designCharacter(spec: CharacterSpec, index: number): Design {

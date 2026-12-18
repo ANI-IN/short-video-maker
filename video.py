@@ -10,6 +10,7 @@ Commands
   styles [--group NAME]          list every style with the command that uses it
   voices <list|use|add|test|account|key>   manage ElevenLabs voices (see: video.py voices -h)
   script FILE --title T [opts]   make a video from your own script (plain text, blank line = new scene)
+  studio NAME|all [--preview]     premium narrated films (docs/studio.md)
   make STORYBOARD --style S [opts]   make a video from a storyboard JSON (what /make-video writes)
   list                           list the videos made on this computer, newest first
   feedback VIDEO_ID [--views N] [--likes N] [--rating good|bad]   record how a posted video did
@@ -178,6 +179,8 @@ def main():
         return run(["pipeline/voices.py", *argv])
     if cmd == "script":
         return script_cmd(argv)
+    if cmd == "studio":
+        return run(["pipeline/studio.py", *argv])
     if cmd == "make":
         return make_cmd(argv)
     if cmd == "list":

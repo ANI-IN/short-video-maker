@@ -1,0 +1,47 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "Nobody told this agent where to go. Yet in a few hundred tries, it found the way. This is reinforcement learning.",
+  "voice": "Nobody told this agent where to go. Yet in a few hundred tries, it found the way. This is reinforcement learning."
+ },
+ {
+  "chapter": "world",
+  "cap": "Here is a small maze. The agent starts in one corner, and a reward waits in the other. It can only move up, down, left or right.",
+  "voice": "Here is a small maze. The agent starts in one corner, and a reward waits in the other. It can only move up, down, left or right."
+ },
+ {
+  "chapter": "random",
+  "cap": "At first it knows nothing. So it wanders at random, bumping into walls.",
+  "voice": "At first it knows nothing. So it wanders at random, bumping into walls."
+ },
+ {
+  "chapter": "reward",
+  "cap": "When it finally reaches the goal, it gets a reward.",
+  "voice": "When it finally reaches the goal, it gets a reward."
+ },
+ {
+  "chapter": "value",
+  "cap": "It then gives a little credit to the step that led there. Next time, that step looks worth taking.",
+  "voice": "It then gives a little credit to the step that led there. Next time, that step looks worth taking."
+ },
+ {
+  "chapter": "spread",
+  "cap": "Try after try, that credit spreads backward, square by square, toward the start. Squares closer to the goal end up with higher values.",
+  "voice": "Try after try, that credit spreads backward, square by square, toward the start. Squares closer to the goal end up with higher values."
+ },
+ {
+  "chapter": "explore",
+  "cap": "It still tries a random move now and then, so it does not miss a better route.",
+  "voice": "It still tries a random move now and then, so it does not miss a better route."
+ },
+ {
+  "chapter": "trained",
+  "cap": "After enough tries, it just follows the highest values, straight to the goal.",
+  "voice": "After enough tries, it just follows the highest values, straight to the goal."
+ },
+ {
+  "chapter": "takeaway",
+  "cap": "Act, get feedback, update, repeat. Similar ideas help train game players, robots, and chatbots.",
+  "voice": "Act, get feedback, update, repeat. Similar ideas help train game players, robots, and chatbots."
+ }
+]

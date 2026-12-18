@@ -183,6 +183,8 @@ shown without consent, renders run one at a time, and a video is not finished un
 | [Troubleshooting](docs/troubleshooting.md) | fix an error |
 | [Reference](docs/reference.md) | look up the folder layout, config files, platforms and render speed |
 | [Architecture](docs/architecture.md) | understand how the pipeline works |
+| [Studio films](docs/studio.md) | render the 16 narrated lessons, each with its own art direction |
+| [Optional tools](docs/tools.md) | add Manim, Blender MCP, Lemo Opuscar and other creative tools |
 | [Contributing](CONTRIBUTING.md) | change the code |
 
 ## Licence

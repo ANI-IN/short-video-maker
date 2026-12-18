@@ -1,0 +1,1 @@
+{"style": "teardown-llm", "gpu": true, "hook": {"line": "Your chatbot never writes a whole sentence. It guesses one small piece at a time.", "card": "It never writes a *whole sentence*"}}

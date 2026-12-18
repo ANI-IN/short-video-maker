@@ -1,0 +1,47 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "A chatbot has never read your company's files. So how can it answer questions about them? The trick is called retrieval augmented generation.",
+  "voice": "A chatbot has never read your company's files. So how can it answer questions about them? The trick is called retrieval augmented generation."
+ },
+ {
+  "chapter": "problem",
+  "cap": "A language model only knows what it learned in training. Ask about your private documents, and it may simply guess.",
+  "voice": "A language model only knows what it learned in training. Ask about your private documents, and it may simply guess."
+ },
+ {
+  "chapter": "library",
+  "cap": "So first, your documents are split into small passages, and each one is indexed by its meaning. You do this once, and update it when the documents change.",
+  "voice": "So first, your documents are split into small passages, and each one is indexed by its meaning. You do this once, and update it when the documents change."
+ },
+ {
+  "chapter": "question",
+  "cap": "When you ask a question, the system searches that index before the model answers.",
+  "voice": "When you ask a question, the system searches that index before the model answers."
+ },
+ {
+  "chapter": "retrieve",
+  "cap": "It pulls out the few passages most related to your question.",
+  "voice": "It pulls out the few passages most related to your question."
+ },
+ {
+  "chapter": "augment",
+  "cap": "Those passages are placed into the prompt, right beside what you asked. The model is told to answer from them.",
+  "voice": "Those passages are placed into the prompt, right beside what you asked. The model is told to answer from them."
+ },
+ {
+  "chapter": "generate",
+  "cap": "Now the model answers using what is in front of it, and it can point to the source.",
+  "voice": "Now the model answers using what is in front of it, and it can point to the source."
+ },
+ {
+  "chapter": "caveat",
+  "cap": "If the search brings back the wrong page, the answer can still be wrong. So good retrieval matters most.",
+  "voice": "If the search brings back the wrong page, the answer can still be wrong. So good retrieval matters most."
+ },
+ {
+  "chapter": "takeaway",
+  "cap": "Retrieve first, then generate. It is an open book exam for AI.",
+  "voice": "Retrieve first, then generate. It is an open book exam for AI."
+ }
+]

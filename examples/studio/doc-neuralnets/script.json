@@ -1,0 +1,47 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "In nineteen fifty eight, a machine learned to tell marks on cards apart. Then the idea nearly died. Here is what happened next.",
+  "voice": "In nineteen fifty eight, a machine learned to tell marks on cards apart. Then the idea nearly died. Here is what happened next."
+ },
+ {
+  "chapter": "perceptron",
+  "cap": "Frank Rosenblatt built the perceptron, a simple artificial neuron that adjusted itself when it was wrong.",
+  "voice": "Frank Rosenblatt built the perceptron, a simple artificial neuron that adjusted itself when it was wrong."
+ },
+ {
+  "chapter": "winter",
+  "cap": "In nineteen sixty nine, a famous book showed what a single layer could not do. Interest and funding faded.",
+  "voice": "In nineteen sixty nine, a famous book showed what a single layer could not do. Interest and funding faded."
+ },
+ {
+  "chapter": "backprop",
+  "cap": "In nineteen eighty six, researchers popularized backpropagation, a practical way to train many layers at once.",
+  "voice": "In nineteen eighty six, researchers popularized backpropagation, a practical way to train many layers at once."
+ },
+ {
+  "chapter": "digits",
+  "cap": "By the nineties, neural networks were reading handwritten numbers on bank checks.",
+  "voice": "By the nineties, neural networks were reading handwritten numbers on bank checks."
+ },
+ {
+  "chapter": "alexnet",
+  "cap": "In twenty twelve, a deep network called AlexNet crushed an image recognition contest, using graphics chips.",
+  "voice": "In twenty twelve, a deep network called AlexNet crushed an image recognition contest, using graphics chips."
+ },
+ {
+  "chapter": "transformer",
+  "cap": "In twenty seventeen came the transformer, the design behind today's large language models.",
+  "voice": "In twenty seventeen came the transformer, the design behind today's large language models."
+ },
+ {
+  "chapter": "chat",
+  "cap": "In twenty twenty two, chatbots brought it to everyone.",
+  "voice": "In twenty twenty two, chatbots brought it to everyone."
+ },
+ {
+  "chapter": "takeaway",
+  "cap": "An idea can look finished, and just be waiting for more data and more computing power.",
+  "voice": "An idea can look finished, and just be waiting for more data and more computing power."
+ }
+]

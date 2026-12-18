@@ -1,0 +1,42 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "Search for a dog and it can find a puppy, even though the word dog is nowhere there. Here is how.",
+  "voice": "Search for a dog and it can find a puppy, even though the word dog is nowhere there. Here is how."
+ },
+ {
+  "chapter": "keyword",
+  "cap": "Old search mostly matched letters. If the words were different, you got nothing. Even a small change of wording could hide the right page.",
+  "voice": "Old search mostly matched letters. If the words were different, you got nothing. Even a small change of wording could hide the right page."
+ },
+ {
+  "chapter": "embed",
+  "cap": "Modern search turns each piece of text into a list of numbers, called an embedding. A model learned those numbers by reading huge amounts of text.",
+  "voice": "Modern search turns each piece of text into a list of numbers, called an embedding. A model learned those numbers by reading huge amounts of text."
+ },
+ {
+  "chapter": "space",
+  "cap": "Think of those numbers as a location. Texts with similar meaning end up close together. Pets gather in one area, money in another, food in a third.",
+  "voice": "Think of those numbers as a location. Texts with similar meaning end up close together. Pets gather in one area, money in another, food in a third."
+ },
+ {
+  "chapter": "query",
+  "cap": "Your question becomes a point too.",
+  "voice": "Your question becomes a point too."
+ },
+ {
+  "chapter": "nearest",
+  "cap": "Then the system returns its nearest neighbors. Puppy sits close to dog. Tax forms sit far away.",
+  "voice": "Then the system returns its nearest neighbors. Puppy sits close to dog. Tax forms sit far away."
+ },
+ {
+  "chapter": "index",
+  "cap": "With millions of points, checking them all is slow. So an index jumps through nearby regions and finds very good matches fast.",
+  "voice": "With millions of points, checking them all is slow. So an index jumps through nearby regions and finds very good matches fast."
+ },
+ {
+  "chapter": "takeaway",
+  "cap": "Search by meaning is search by distance. It powers recommendations, and helps chatbots find the right documents. So the next time a search just gets you, that is what happened.",
+  "voice": "Search by meaning is search by distance. It powers recommendations, and helps chatbots find the right documents. So the next time a search just gets you, that is what happened."
+ }
+]

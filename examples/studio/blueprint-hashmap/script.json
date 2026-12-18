@@ -1,0 +1,42 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "Your app finds one name among a million almost instantly. It does not search the list. It does something much smarter.",
+  "voice": "Your app finds one name among a million almost instantly. It does not search the list. It does something much smarter."
+ },
+ {
+  "chapter": "slow",
+  "cap": "The obvious way is to check every entry, one by one. With a million names, that can mean a million checks.",
+  "voice": "The obvious way is to check every entry, one by one. With a million names, that can mean a million checks."
+ },
+ {
+  "chapter": "hash",
+  "cap": "A hash map uses a hash function. It turns the name into a number, and the same name always gives the same number. A good one also spreads names evenly.",
+  "voice": "A hash map uses a hash function. It turns the name into a number, and the same name always gives the same number. A good one also spreads names evenly."
+ },
+ {
+  "chapter": "bucket",
+  "cap": "That number picks a slot in an array. The value goes right there.",
+  "voice": "That number picks a slot in an array. The value goes right there."
+ },
+ {
+  "chapter": "lookup",
+  "cap": "To find it later, hash the name again and jump straight to the slot.",
+  "voice": "To find it later, hash the name again and jump straight to the slot."
+ },
+ {
+  "chapter": "collide",
+  "cap": "Sometimes two names land in the same slot. That is a collision, and one fix is to keep a short list there.",
+  "voice": "Sometimes two names land in the same slot. That is a collision, and one fix is to keep a short list there."
+ },
+ {
+  "chapter": "resize",
+  "cap": "When the table gets crowded, it grows, and everything is placed again. That costs extra once in a while, but not on every lookup.",
+  "voice": "When the table gets crowded, it grows, and everything is placed again. That costs extra once in a while, but not on every lookup."
+ },
+ {
+  "chapter": "takeaway",
+  "cap": "Don't search for the data. Compute where it is. On average, that takes the same time for ten entries or ten million.",
+  "voice": "Don't search for the data. Compute where it is. On average, that takes the same time for ten entries or ten million."
+ }
+]

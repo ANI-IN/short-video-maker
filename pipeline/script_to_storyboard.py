@@ -11,7 +11,7 @@ from __future__ import annotations
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import plat; plat.ensure_utf8()  # noqa: E401,E702  (Windows: UTF-8 mode)
 import argparse
 import json
-import re
+import re, unicodedata
 from pathlib import Path
 
 EMOJI = {"hook": "🤔", "problem": "⚠️", "payoff": "💡", "cta": "💬"}
@@ -19,7 +19,10 @@ ICON = {"hook": "circle-help", "problem": "triangle-alert", "payoff": "lightbulb
 
 
 def auto_headline(text: str) -> str:
-    words = re.sub(r"[^\w\s'%₹-]", "", text.split(".")[0]).split()[:5]
+    first = re.split(r"[.।?!]", text)[0]
+    # keep combining marks (Devanagari vowel signs are not \w in Python's re, so a plain [^\w] filter strips them)
+    first = "".join(c for c in first if c.isalnum() or c.isspace() or c in "'%₹-" or unicodedata.category(c).startswith("M"))
+    words = first.split()[:5]
     if not words:
         return "…"
     k = max(range(len(words)), key=lambda i: len(words[i]))

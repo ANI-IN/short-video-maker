@@ -1,0 +1,47 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "You can estimate the number pi by dropping balls at random. No geometry formula needed. Watch.",
+  "voice": "You can estimate the number pi by dropping balls at random. No geometry formula needed. Watch."
+ },
+ {
+  "chapter": "setup",
+  "cap": "Take a square, and draw a quarter circle inside it, reaching from one corner.",
+  "voice": "Take a square, and draw a quarter circle inside it, reaching from one corner."
+ },
+ {
+  "chapter": "drop",
+  "cap": "Now drop balls at completely random places. Each one lands either inside the curve or outside it.",
+  "voice": "Now drop balls at completely random places. Each one lands either inside the curve or outside it."
+ },
+ {
+  "chapter": "count",
+  "cap": "Count them. The share that lands inside matches the share of area that the quarter circle covers.",
+  "voice": "Count them. The share that lands inside matches the share of area that the quarter circle covers."
+ },
+ {
+  "chapter": "math",
+  "cap": "That area is pi divided by four. So multiply your share by four, and you get an estimate of pi.",
+  "voice": "That area is pi divided by four. So multiply your share by four, and you get an estimate of pi."
+ },
+ {
+  "chapter": "more",
+  "cap": "With a hundred balls, the answer is rough. With thousands, it usually gets much closer.",
+  "voice": "With a hundred balls, the answer is rough. With thousands, it usually gets much closer."
+ },
+ {
+  "chapter": "name",
+  "cap": "This is called the Monte Carlo method. It uses randomness to solve problems that are hard to work out exactly.",
+  "voice": "This is called the Monte Carlo method. It uses randomness to solve problems that are hard to work out exactly."
+ },
+ {
+  "chapter": "uses",
+  "cap": "Scientists use it to model particles. Studios use it to light movie scenes. Banks use it to study risk.",
+  "voice": "Scientists use it to model particles. Studios use it to light movie scenes. Banks use it to study risk."
+ },
+ {
+  "chapter": "takeaway",
+  "cap": "When exact math is too hard, take many random samples and count.",
+  "voice": "When exact math is too hard, take many random samples and count."
+ }
+]

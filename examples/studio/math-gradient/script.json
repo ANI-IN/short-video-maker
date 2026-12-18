@@ -1,0 +1,42 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "Billions of dials, and nobody sets them by hand. So how does a machine find them? How does a machine learn? Mostly by walking downhill.",
+  "voice": "Billions of dials, and nobody sets them by hand. So how does a machine find them? How does a machine learn? Mostly by walking downhill."
+ },
+ {
+  "chapter": "loss",
+  "cap": "Start with a number that measures how wrong the model is. We call it the loss. A big number means bad guesses. A small number means good ones.",
+  "voice": "Start with a number that measures how wrong the model is. We call it the loss. A big number means bad guesses. A small number means good ones."
+ },
+ {
+  "chapter": "curve",
+  "cap": "Plot the loss against one setting of the model, and you get a curve. The lowest point is the best setting.",
+  "voice": "Plot the loss against one setting of the model, and you get a curve. The lowest point is the best setting."
+ },
+ {
+  "chapter": "slope",
+  "cap": "You can't see the whole curve. But you can measure the slope right where you stand. It tells you which way is down, and how steep the ground is.",
+  "voice": "You can't see the whole curve. But you can measure the slope right where you stand. It tells you which way is down, and how steep the ground is."
+ },
+ {
+  "chapter": "step",
+  "cap": "So take a small step in the downhill direction. Then measure again, and step again. Each step makes the model a little less wrong.",
+  "voice": "So take a small step in the downhill direction. Then measure again, and step again. Each step makes the model a little less wrong."
+ },
+ {
+  "chapter": "rate",
+  "cap": "The step size is the learning rate. Too small, and it crawls. Too big, and it jumps right past the bottom. Choosing it well is a big part of training.",
+  "voice": "The step size is the learning rate. Too small, and it crawls. Too big, and it jumps right past the bottom. Choosing it well is a big part of training."
+ },
+ {
+  "chapter": "many",
+  "cap": "Real models have billions of settings. Each one gets its own slope, and they all move together.",
+  "voice": "Real models have billions of settings. Each one gets its own slope, and they all move together."
+ },
+ {
+  "chapter": "takeaway",
+  "cap": "Measure the error, find the slope, take a step. That is gradient descent.",
+  "voice": "Measure the error, find the slope, take a step. That is gradient descent."
+ }
+]

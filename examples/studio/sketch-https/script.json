@@ -1,0 +1,42 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "A stranger on your Wi-Fi can see you are sending something. So why can't they read your password? You send a password over public Wi-Fi. Why can't the person next to you read it?",
+  "voice": "A stranger on your Wi-Fi can see you are sending something. So why can't they read your password? You send a password over public Wi-Fi. Why can't the person next to you read it?"
+ },
+ {
+  "chapter": "plain",
+  "cap": "Without protection, your message travels like a postcard. Anyone on the way can read it.",
+  "voice": "Without protection, your message travels like a postcard. Anyone on the way can read it."
+ },
+ {
+  "chapter": "hello",
+  "cap": "So before sending anything, your browser says hello to the website.",
+  "voice": "So before sending anything, your browser says hello to the website."
+ },
+ {
+  "chapter": "cert",
+  "cap": "The website replies with a certificate. It contains its public key, signed by an authority your browser trusts. Think of it as an ID card for the website.",
+  "voice": "The website replies with a certificate. It contains its public key, signed by an authority your browser trusts. Think of it as an ID card for the website."
+ },
+ {
+  "chapter": "check",
+  "cap": "Your browser checks that signature and the site's name. If they don't match, you get a warning.",
+  "voice": "Your browser checks that signature and the site's name. If they don't match, you get a warning."
+ },
+ {
+  "chapter": "keys",
+  "cap": "Then both sides do a key exchange. They end up with the same secret, without ever sending it. Even someone who recorded every message cannot rebuild it.",
+  "voice": "Then both sides do a key exchange. They end up with the same secret, without ever sending it. Even someone who recorded every message cannot rebuild it."
+ },
+ {
+  "chapter": "locked",
+  "cap": "From now on, everything is encrypted with that secret. Snoops only see scrambled text.",
+  "voice": "From now on, everything is encrypted with that secret. Snoops only see scrambled text."
+ },
+ {
+  "chapter": "takeaway",
+  "cap": "The padlock means the connection is private. It does not mean the website is honest. So always check the address before you type anything important.",
+  "voice": "The padlock means the connection is private. It does not mean the website is honest. So always check the address before you type anything important."
+ }
+]

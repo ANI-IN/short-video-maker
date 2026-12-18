@@ -1,0 +1,42 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "This picture started as TV static. So how did AI pull it out? This picture starts as pure noise. Watch how a diffusion model creates it.",
+  "voice": "This picture started as TV static. So how did AI pull it out? This picture starts as pure noise. Watch how a diffusion model creates it."
+ },
+ {
+  "chapter": "forward",
+  "cap": "In training, we take real images and add a little noise, step by step, until nothing is left. We also keep track of exactly how much noise went in at each step.",
+  "voice": "In training, we take real images and add a little noise, step by step, until nothing is left. We also keep track of exactly how much noise went in at each step."
+ },
+ {
+  "chapter": "learn",
+  "cap": "A neural network learns one job: look at a noisy image and predict the noise that was added. It practices this on millions of examples, at every noise level.",
+  "voice": "A neural network learns one job: look at a noisy image and predict the noise that was added. It practices this on millions of examples, at every noise level."
+ },
+ {
+  "chapter": "reverse",
+  "cap": "To create, we start from random noise and remove some of the predicted noise, again and again. Each pass leaves the picture a little cleaner than before.",
+  "voice": "To create, we start from random noise and remove some of the predicted noise, again and again. Each pass leaves the picture a little cleaner than before."
+ },
+ {
+  "chapter": "steps",
+  "cap": "Early steps settle the rough shapes. Later steps sharpen the details.",
+  "voice": "Early steps settle the rough shapes. Later steps sharpen the details."
+ },
+ {
+  "chapter": "prompt",
+  "cap": "Your text prompt guides every step, nudging the image toward what you described.",
+  "voice": "Your text prompt guides every step, nudging the image toward what you described."
+ },
+ {
+  "chapter": "latent",
+  "cap": "Many models do all this in a compressed space, then decode it into pixels, which is far faster. That is why a picture can appear in seconds.",
+  "voice": "Many models do all this in a compressed space, then decode it into pixels, which is far faster. That is why a picture can appear in seconds."
+ },
+ {
+  "chapter": "takeaway",
+  "cap": "It doesn't paste pictures together. It removes noise, one small step at a time.",
+  "voice": "It doesn't paste pictures together. It removes noise, one small step at a time."
+ }
+]

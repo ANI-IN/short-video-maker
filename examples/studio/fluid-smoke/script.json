@@ -1,0 +1,42 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "No artist drew this swirl. A computer calculated how every part of it should move. Here is how computers simulate smoke and water.",
+  "voice": "No artist drew this swirl. A computer calculated how every part of it should move. Here is how computers simulate smoke and water."
+ },
+ {
+  "chapter": "grid",
+  "cap": "First, cut space into a grid of small cells. Each cell stores a velocity: which way the fluid moves, and how fast. Finer cells show more detail, but cost more time.",
+  "voice": "First, cut space into a grid of small cells. Each cell stores a velocity: which way the fluid moves, and how fast. Finer cells show more detail, but cost more time."
+ },
+ {
+  "chapter": "advect",
+  "cap": "Next, the fluid carries things along with it. Dye, smoke, even its own velocity, all drift with the flow. Scientists call this step advection.",
+  "voice": "Next, the fluid carries things along with it. Dye, smoke, even its own velocity, all drift with the flow. Scientists call this step advection."
+ },
+ {
+  "chapter": "forces",
+  "cap": "Then add the forces, like gravity, heat, or your finger pushing through. Each one nudges the velocities a little.",
+  "voice": "Then add the forces, like gravity, heat, or your finger pushing through. Each one nudges the velocities a little."
+ },
+ {
+  "chapter": "pressure",
+  "cap": "Water barely squeezes. So a pressure step corrects the flow, until what goes into each cell also comes out.",
+  "voice": "Water barely squeezes. So a pressure step corrects the flow, until what goes into each cell also comes out."
+ },
+ {
+  "chapter": "vortex",
+  "cap": "That rule is what creates the curls and swirls you recognize.",
+  "voice": "That rule is what creates the curls and swirls you recognize."
+ },
+ {
+  "chapter": "repeat",
+  "cap": "Repeat these steps many times a second, and you get motion that looks alive. Each frame starts from the last one.",
+  "voice": "Repeat these steps many times a second, and you get motion that looks alive. Each frame starts from the last one."
+ },
+ {
+  "chapter": "takeaway",
+  "cap": "Grid, carry, push, correct. Games and movies build smoke and water from loops like this one.",
+  "voice": "Grid, carry, push, correct. Games and movies build smoke and water from loops like this one."
+ }
+]

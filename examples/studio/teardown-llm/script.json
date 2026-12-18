@@ -1,0 +1,47 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "Your chatbot never writes a whole sentence. It guesses one small piece at a time. Let's take it apart.",
+  "voice": "Your chatbot never writes a whole sentence. It guesses one small piece at a time. Let's take it apart."
+ },
+ {
+  "chapter": "tokens",
+  "cap": "First, your text is chopped into tokens: words or pieces of words. Each one becomes a number.",
+  "voice": "First, your text is chopped into tokens: words or pieces of words. Each one becomes a number."
+ },
+ {
+  "chapter": "embed",
+  "cap": "Each number looks up a long list of values, an embedding. Position is added too, so order matters.",
+  "voice": "Each number looks up a long list of values, an embedding. Position is added too, so order matters."
+ },
+ {
+  "chapter": "attention",
+  "cap": "Next comes attention. Each token looks back at the tokens before it, and weighs which ones matter most.",
+  "voice": "Next comes attention. Each token looks back at the tokens before it, and weighs which ones matter most."
+ },
+ {
+  "chapter": "mlp",
+  "cap": "Then a small neural network refines each token on its own. Attention plus this network makes one block.",
+  "voice": "Then a small neural network refines each token on its own. Attention plus this network makes one block."
+ },
+ {
+  "chapter": "stack",
+  "cap": "Large models stack dozens of these blocks, each one building on the last.",
+  "voice": "Large models stack dozens of these blocks, each one building on the last."
+ },
+ {
+  "chapter": "logits",
+  "cap": "At the top, the last token's vector becomes a score for every token in the vocabulary, often over a hundred thousand.",
+  "voice": "At the top, the last token's vector becomes a score for every token in the vocabulary, often over a hundred thousand."
+ },
+ {
+  "chapter": "sample",
+  "cap": "Those scores turn into probabilities. The model picks one, and temperature controls how adventurous it is.",
+  "voice": "Those scores turn into probabilities. The model picks one, and temperature controls how adventurous it is."
+ },
+ {
+  "chapter": "loop",
+  "cap": "That token joins your text, and the whole machine runs again. One token at a time.",
+  "voice": "That token joins your text, and the whole machine runs again. One token at a time."
+ }
+]

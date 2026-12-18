@@ -1,0 +1,52 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "Right now, your video may be crossing an ocean as flashes of light, inside glass as thin as a hair. This is fiber optics.",
+  "voice": "Right now, your video may be crossing an ocean as flashes of light, inside glass as thin as a hair. This is fiber optics."
+ },
+ {
+  "chapter": "flash",
+  "cap": "A laser switches on and off billions of times a second. Those flashes carry your data.",
+  "voice": "A laser switches on and off billions of times a second. Those flashes carry your data."
+ },
+ {
+  "chapter": "problem",
+  "cap": "But glass fibers bend. So why doesn't the light just leak out of the sides?",
+  "voice": "But glass fibers bend. So why doesn't the light just leak out of the sides?"
+ },
+ {
+  "chapter": "core",
+  "cap": "Each fiber has a core, surrounded by a layer of slightly different glass, called the cladding.",
+  "voice": "Each fiber has a core, surrounded by a layer of slightly different glass, called the cladding."
+ },
+ {
+  "chapter": "angle",
+  "cap": "When light hits that boundary at a shallow enough angle, none of it passes through. All of it reflects.",
+  "voice": "When light hits that boundary at a shallow enough angle, none of it passes through. All of it reflects."
+ },
+ {
+  "chapter": "name",
+  "cap": "This is called total internal reflection.",
+  "voice": "This is called total internal reflection."
+ },
+ {
+  "chapter": "travel",
+  "cap": "So the light keeps bouncing down the fiber, around bends, for many kilometers. Inside the glass, it moves at about two thirds of its speed in empty space.",
+  "voice": "So the light keeps bouncing down the fiber, around bends, for many kilometers. Inside the glass, it moves at about two thirds of its speed in empty space."
+ },
+ {
+  "chapter": "boost",
+  "cap": "It does slowly fade, so long cables use amplifiers to boost it along the way.",
+  "voice": "It does slowly fade, so long cables use amplifiers to boost it along the way."
+ },
+ {
+  "chapter": "many",
+  "cap": "And different colors can share one fiber, each carrying its own stream of data.",
+  "voice": "And different colors can share one fiber, each carrying its own stream of data."
+ },
+ {
+  "chapter": "takeaway",
+  "cap": "Light, trapped in glass, carries most of the world's data between continents.",
+  "voice": "Light, trapped in glass, carries most of the world's data between continents."
+ }
+]

@@ -1,0 +1,47 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "You type a website's name, but computers only connect to numbers. So who translates it? It is called the domain name system, or DNS.",
+  "voice": "You type a website's name, but computers only connect to numbers. So who translates it? It is called the domain name system, or DNS."
+ },
+ {
+  "chapter": "need",
+  "cap": "Every server on the internet has an address made of numbers. Names exist so people can remember them.",
+  "voice": "Every server on the internet has an address made of numbers. Names exist so people can remember them."
+ },
+ {
+  "chapter": "cache",
+  "cap": "First, your device checks its own memory. If it looked the name up recently, it is done.",
+  "voice": "First, your device checks its own memory. If it looked the name up recently, it is done."
+ },
+ {
+  "chapter": "resolver",
+  "cap": "If not, it asks a resolver, often run by your internet provider.",
+  "voice": "If not, it asks a resolver, often run by your internet provider."
+ },
+ {
+  "chapter": "root",
+  "cap": "The resolver asks a root server. The root does not know the address, but it knows who handles dot com.",
+  "voice": "The resolver asks a root server. The root does not know the address, but it knows who handles dot com."
+ },
+ {
+  "chapter": "tld",
+  "cap": "The dot com server points to the name server for that exact website.",
+  "voice": "The dot com server points to the name server for that exact website."
+ },
+ {
+  "chapter": "auth",
+  "cap": "That name server gives the real answer: the IP address.",
+  "voice": "That name server gives the real answer: the IP address."
+ },
+ {
+  "chapter": "back",
+  "cap": "The address travels back to you, and your browser connects. All this usually takes a fraction of a second.",
+  "voice": "The address travels back to you, and your browser connects. All this usually takes a fraction of a second."
+ },
+ {
+  "chapter": "takeaway",
+  "cap": "DNS is the phone book of the internet. And because answers are saved for a while, the next visit is even faster.",
+  "voice": "DNS is the phone book of the internet. And because answers are saved for a while, the next visit is even faster."
+ }
+]

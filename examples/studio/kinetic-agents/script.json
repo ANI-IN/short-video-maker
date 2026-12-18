@@ -1,0 +1,42 @@
+[
+ {
+  "chapter": "hook",
+  "cap": "Your chatbot can talk. So how did AI start doing your work? Chatbots talk. Agents actually do things. Here is how we got there.",
+  "voice": "Your chatbot can talk. So how did AI start doing your work? Chatbots talk. Agents actually do things. Here is how we got there."
+ },
+ {
+  "chapter": "rules",
+  "cap": "First came rules. If you type this, reply with that. Predictable, and stuck the moment you went off script.",
+  "voice": "First came rules. If you type this, reply with that. Predictable, and stuck the moment you went off script."
+ },
+ {
+  "chapter": "llm",
+  "cap": "Then came large language models. They could answer almost anything, but all they produced was text.",
+  "voice": "Then came large language models. They could answer almost anything, but all they produced was text."
+ },
+ {
+  "chapter": "tools",
+  "cap": "So we gave them tools. The model asks for a search, your code runs it, and the result goes back to the model.",
+  "voice": "So we gave them tools. The model asks for a search, your code runs it, and the result goes back to the model."
+ },
+ {
+  "chapter": "loop",
+  "cap": "Now put that in a loop. Think, act, check the result, repeat. That loop is what makes it an agent.",
+  "voice": "Now put that in a loop. Think, act, check the result, repeat. That loop is what makes it an agent."
+ },
+ {
+  "chapter": "memory",
+  "cap": "Add memory, and it can keep notes across a long task. Without it, every step would start from zero.",
+  "voice": "Add memory, and it can keep notes across a long task. Without it, every step would start from zero."
+ },
+ {
+  "chapter": "teams",
+  "cap": "Then agents became teams. One plans, others research, write and review.",
+  "voice": "Then agents became teams. One plans, others research, write and review."
+ },
+ {
+  "chapter": "takeaway",
+  "cap": "The model is the brain. The loop does the work. And a person should still check what matters. Give it clear goals, and limits it cannot cross.",
+  "voice": "The model is the brain. The loop does the work. And a person should still check what matters. Give it clear goals, and limits it cannot cross."
+ }
+]

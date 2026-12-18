@@ -24,3 +24,9 @@ __pycache__/
 # Claude Code agent skills (installed locally from skills-lock.json)
 .agents/
 .claude/skills/
+
+# downloaded CC0 assets (Poly Haven), see assets/polyhaven/CREDITS.txt
+assets/
+
+# built locally for studio films (see docs/studio.md)
+/styles/remotion/public/studio/
