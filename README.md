@@ -8,6 +8,8 @@ Make finished videos on your own computer by talking to **Claude Code**.
 
 - **Reels and Shorts (9:16):** your script, an **ElevenLabs** voice, one of **30 animated styles** (or licensed
   footage), word-by-word captions, music and an automatic quality check.
+- **Studio films (9:16):** [16 narrated lessons](#studio-films-916), each with its own look, from a live fluid solver
+  to Blender ray tracing.
 - **SaaS product ads and cinematic 3D (16:9):** built as code and rendered to 4K, with no AI video or image generator.
 
 ```text
@@ -108,6 +110,28 @@ Every option, the script format and where each file is saved: [Making videos](do
 30 styles in six groups: explainers, documentary and real footage, character stories, text and typography,
 hand-drawn illustration, and flat motion graphics and data. Each one has a preview video and its exact command in the
 **[style gallery](docs/styles.md)**. Not sure which to use? Run `/styles` with your topic.
+
+## Studio films (9:16)
+
+16 finished lessons, about a minute each, with narration, synced captions, an opening hook and music. Each has its own
+art direction, and each is checked for loudness, length and black or frozen frames.
+
+| Look | Films |
+|---|---|
+| 3D (three.js) | `teardown-llm` how an LLM picks a word · `cinema-rag` retrieval augmented generation · `recon-3d` 3D shape from photos |
+| Blender Cycles | `cinema-fiber` how fiber optics work |
+| Simulation | `fluid-smoke` fluid simulation (WebGL2) · `physics-montecarlo` estimating pi · `hud-qlearning` reinforcement learning · `particles-diffusion` diffusion models |
+| Diagrams and maps | `blueprint-hashmap` hash maps · `iso-vectors` search by meaning · `anatomy-gpu` inside a GPU · `math-gradient` gradient descent |
+| Type, drawing and illustration | `kinetic-agents` chatbots to agents · `sketch-https` HTTPS · `lottie-dns` DNS · `doc-neuralnets` history of neural networks |
+
+```bash
+python3 video.py studio cinema-rag          # one film; --preview for a quick half-resolution look
+python3 video.py studio sketch-https --stills  # silent layout check
+```
+
+Narration needs your ElevenLabs key. `recon-3d` and `cinema-fiber` also need Blender, run once to build their pictures:
+see [Studio films](docs/studio.md) for those commands. These films have their own written scripts; to use a look for a
+new topic, its script and scenes are written for that topic.
 
 ## SaaS ads and cinematic 3D
 
